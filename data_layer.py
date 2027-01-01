@@ -4311,12 +4311,41 @@ def _fetch_cn_etf_nav(code6: str, timeout: float) -> dict[str, Any]:
             return unavailable
         item = next(
             (d for d in datas if isinstance(d, dict) and str(d.get("FCODE") or "").strip() == code6),
-            datas[0] if isinstance(datas[0], dict) else None,
+            None,
         )
-        if not isinstance(item, dict):
-            return unavailable
-        exp = payload.get("Expansion") if isinstance(payload.get("Expansion"), dict) else {}
-        return _parse_fund_mnf_item(item, exp)
+        if isinstance(item, dict):
+            exp = payload.get("Expansion") if isinstance(payload.get("Expansion"), dict) else {}
+            parsed = _parse_fund_mnf_item(item, exp)
+            if parsed.get("iopv") is not None:
+                return parsed
+    except Exception:
+        pass
+    # L2 fallback: Eastmoney official historical unit NAV (works globally incl. overseas CI runners)
+    try:
+        lsjz_url = (
+            f"https://api.fund.eastmoney.com/f10/lsjz"
+            f"?fundCode={code6}&pageIndex=1&pageSize=1"
+        )
+        _, raw2 = _http_fetch(
+            lsjz_url,
+            headers={
+                "User-Agent": _DEFAULT_UA,
+                "Referer": "https://fundf10.eastmoney.com/",
+            },
+            timeout=min(timeout, 8.0),
+            retries=1,
+        )
+        p2 = json.loads(raw2.decode("utf-8"))
+        rows2 = ((p2.get("Data") or {}).get("LSJZList")) if isinstance(p2, dict) else None
+        if isinstance(rows2, list) and rows2 and isinstance(rows2[0], dict):
+            dwjz = _clean_num(rows2[0].get("DWJZ"))
+            fsrq = _norm_date(rows2[0].get("FSRQ"))
+            if dwjz is not None and dwjz > 0:
+                return {
+                    "iopv": round(dwjz, 4),
+                    "navDate": fsrq,
+                    "navStatus": "T-1_NAV",
+                }
     except Exception:
         pass
     return unavailable
