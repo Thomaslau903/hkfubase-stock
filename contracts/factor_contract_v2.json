@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "2.0",
+  "contractName": "factor_contract_v2",
+  "owner": "SIMON (Agent B - Analytics)",
+  "clusterKeys": ["value", "quality", "growth", "momentum", "lowVol", "priceVol"],
+  "defaultWeights": {
+    "value": 0.20,
+    "quality": 0.20,
+    "growth": 0.15,
+    "momentum": 0.15,
+    "lowVol": 0.15,
+    "priceVol": 0.15
+  },
+  "universeEligibility": {
+    "includedAssetTypes": ["EQUITY", "ADR", "REIT"],
+    "excludedAssetTypes": ["ETF", "INDEX"],
+    "groupingKey": "market",
+    "markets": ["CN", "HK", "US"]
+  },
+  "sampleSizeGate": {
+    "minMarketSampleSizeForBacktest": 15,
+    "rule": "marketSampleSize < 15 => backtestEligible = false, sampleWarning = 'MARKET_SAMPLE_LT_15_DESCRIPTIVE_ONLY'",
+    "minSampleSizeForZScore": 2,
+    "singleSampleFallback": {
+      "z": 0.0,
+      "score": 50.0,
+      "withinMarketPctRank": 50.0
+    }
+  },
+  "standardizationPipeline": {
+    "step1_direction": "v_i = direction * raw_i where direction in {+1, -1}",
+    "step2_madWinsorize": "med = median(v); mad = median(|v - med|); sigma_mad = 1.4826 * mad; if sigma_mad > 1e-12 clamp v to [med - 3*sigma_mad, med + 3*sigma_mad]",
+    "step3_zScore": "mean_w = mean(v_w); std_w = population_std(v_w, ddof=0); z_i = clamp((v_w_i - mean_w) / std_w, -3.0, 3.0) if std_w > 1e-12 else 0.0",
+    "step4_clusterAggregate": "clusterZ = mean of available non-null, non-exempt sub-factor z-scores in cluster (null if none available)",
+    "step5_clusterScore": "clusterScore = clamp(50.0 + (clusterZ / 3.0) * 50.0, 0.0, 100.0)",
+    "step6_withinMarketPctRank": "If n == 1: 50.0; else (count_strictly_less + 0.5 * (count_equal - 1)) / (n - 1) * 100.0"
+  },
+  "clusters": {
+    "value": {
+      "labelZh": "价值",
+      "subFactors": [
+        { "metric": "earningsYieldPct", "source": "fundamentalMetrics", "direction": 1 },
+        { "metric": "bookToPricePct", "source": "derived:100/pb (pb>0)", "direction": 1 },
+        { "metric": "salesToPricePct", "source": "derived:100/psTtm (psTtm>0)", "direction": 1 },
+        { "metric": "fcfYieldPct", "source": "fundamentalMetrics", "direction": 1, "exemptSectors": ["BANK", "INSURANCE", "BROKER"] },
+        { "metric": "dividendYieldPct", "source": "fundamentalMetrics", "direction": 1 }
+      ]
+    },
+    "quality": {
+      "labelZh": "质量",
+      "subFactors": [
+        { "metric": "roeTtmPct", "source": "fundamentalMetrics", "direction": 1 },
+        { "metric": "roaTtmPct", "source": "fundamentalMetrics", "direction": 1 },
+        { "metric": "grossMarginPct", "source": "fundamentalMetrics", "direction": 1, "exemptSectors": ["BANK", "INSURANCE", "BROKER", "REIT"] },
+        { "metric": "netMarginPct", "source": "fundamentalMetrics", "direction": 1 },
+        { "metric": "ocfToNetIncome", "source": "fundamentalMetrics", "direction": 1, "exemptSectors": ["BANK", "INSURANCE"] },
+        { "metric": "debtToAssetsPct", "source": "fundamentalMetrics", "direction": -1, "exemptSectors": ["BANK", "INSURANCE", "BROKER"] }
+      ]
+    },
+    "growth": {
+      "labelZh": "成长",
+      "subFactors": [
+        { "metric": "revenueYoyPct", "source": "fundamentalMetrics", "direction": 1 },
+        { "metric": "netIncomeYoyPct", "source": "fundamentalMetrics", "direction": 1 },
+        { "metric": "revenueCagr3yPct", "source": "fundamentalMetrics", "direction": 1 },
+        { "metric": "netIncomeCagr3yPct", "source": "fundamentalMetrics", "direction": 1 }
+      ]
+    },
+    "momentum": {
+      "labelZh": "动量",
+      "subFactors": [
+        { "metric": "ret12mEx1m", "source": "indicators", "direction": 1 },
+        { "metric": "ret60d", "source": "indicators", "direction": 1 },
+        { "metric": "ret20d", "source": "indicators", "direction": 1 },
+        { "metric": "rs60", "source": "indicators", "direction": 1 }
+      ]
+    },
+    "lowVol": {
+      "labelZh": "低波",
+      "subFactors": [
+        { "metric": "hv60", "source": "indicators", "direction": -1 },
+        { "metric": "downsideVol60", "source": "indicators", "direction": -1 },
+        { "metric": "maxDd250Pct", "source": "indicators", "direction": 1 },
+        { "metric": "beta250", "source": "indicators", "direction": -1 }
+      ]
+    },
+    "priceVol": {
+      "labelZh": "量价",
+      "subFactors": [
+        { "metric": "cmf20", "source": "indicators", "direction": 1 },
+        { "metric": "vwapBiasPct", "source": "indicators", "direction": 1 },
+        { "metric": "mfi14", "source": "indicators", "direction": 1 },
+        { "metric": "obvSlope20Pct", "source": "indicators", "direction": 1 }
+      ]
+    }
+  },
+  "sliderRecomputeFormula": {
+    "description": "Frontend slider recomputes compositeScore, compositeZ, and withinMarketPctRank identically to analytics.recompute_factor_composite",
+    "activeClusters": "clusters c where weights[c] > 0 and clusterScore[c] != null",
+    "activeWeightSum": "sum(weights[c] for c in activeClusters)",
+    "compositeScore": "sum(weights[c] * clusterScore[c]) / activeWeightSum if activeWeightSum > 0 else null",
+    "compositeZ": "sum(weights[c] * clusterZ[c]) / activeWeightSum if activeWeightSum > 0 else null",
+    "withinMarketPctRank": "same midpoint rank formula across non-null compositeScore within the same market",
+    "tolerance": 1e-9
+  }
+}

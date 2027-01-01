@@ -1,0 +1,31 @@
+# One-command deployment for stock.hkfubase.com
+# Usage (from deploy/ directory):
+#   WB_ACCESS_PASSWORD="YourStrongPassword!" docker compose up -d --build
+services:
+  watchboard:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: hkfubase-watchboard
+    restart: unless-stopped
+    # Bind to loopback by default behind Nginx TLS proxy (deploy/nginx_stock_hkfubase.conf).
+    # If testing directly without Nginx, temporarily change to "8765:8765".
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      TZ: Asia/Shanghai
+      PYTHONUTF8: "1"
+      # Strongly recommended for public deployment (enables Light LuCI login + HMAC HttpOnly cookie):
+      WB_ACCESS_PASSWORD: "${WB_ACCESS_PASSWORD:-}"
+      # Compliant SEC EDGAR User-Agent (Name/Version + Contact Email):
+      SEC_USER_AGENT: "${SEC_USER_AGENT:-HKFuBaseWatchboard/2.1 (admin@hkfubase.com)}"
+    volumes:
+      - ../config:/app/config
+      - ../cache:/app/cache
+      - ../state:/app/state
+      - ../output:/app/output
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,163 @@
+{
+  "contractName": "ui_config_contract_v2",
+  "schemaVersion": "2.0",
+  "owner": "Agent C (APPLE)",
+  "frozenReference": "contracts/contracts_v2.md",
+  "encodingPolicy": {
+    "read": "utf-8-sig",
+    "write": "utf-8",
+    "atomicWrite": true,
+    "backupCount": 5,
+    "v1AutoMigration": true
+  },
+  "configFiles": {
+    "watchlist": {
+      "path": "config/watchlist.json",
+      "examplePath": "config/watchlist.example.json",
+      "private": false,
+      "requiredKeys": ["schemaVersion", "groups", "benchmarks", "items", "dcaDefaults"],
+      "defaultBenchmarks": [
+        "IDX:SH000300",
+        "IDX:HKHSI",
+        "IDX:HKHSTECH",
+        "IDX:USSPX",
+        "IDX:USNDX"
+      ],
+      "itemSchema": {
+        "symbol": "string ({EXCHANGE}:{CODE}, canonical)",
+        "name": "string (optional display override)",
+        "group": "string",
+        "assetType": "EQUITY | ETF | ADR | REIT | INDEX",
+        "tags": "string[]",
+        "note": "string"
+      }
+    },
+    "portfolio": {
+      "path": "config/portfolio.json",
+      "examplePath": "config/portfolio.example.json",
+      "private": true,
+      "excludedFromPackage": true,
+      "excludedFromAgentA": true,
+      "requiredKeys": ["schemaVersion", "baseCurrency", "cash", "positions", "transactions"],
+      "positionSchema": {
+        "symbol": "string (canonical)",
+        "shares": "number (>=0)",
+        "avgCost": "number (>=0, native currency)",
+        "currency": "CNY | HKD | USD",
+        "account": "string",
+        "note": "string"
+      }
+    },
+    "alerts": {
+      "path": "config/alerts.json",
+      "examplePath": "config/alerts.example.json",
+      "private": false,
+      "requiredKeys": ["schemaVersion", "globalCooldownMinutes", "desktopNotify", "soundAlert", "rules"],
+      "ruleSchema": {
+        "id": "string",
+        "enabled": "boolean",
+        "symbol": "string (canonical symbol or '*')",
+        "category": "price | intraday | technical | extreme | event",
+        "ruleType": "string (from locked 5-category enum)",
+        "params": "object (e.g. {threshold} or {period, threshold})",
+        "triggerMode": "edge | level",
+        "cooldownMinutes": "number",
+        "hysteresisPct": "number",
+        "note": "string"
+      }
+    },
+    "settings": {
+      "path": "config/settings.json",
+      "examplePath": "config/settings.example.json",
+      "private": false,
+      "requiredKeys": [
+        "schemaVersion",
+        "data",
+        "bollProfile",
+        "factorWeights",
+        "riskThresholds",
+        "theme",
+        "colorConvention",
+        "displayCurrency",
+        "baseCurrency",
+        "privacyMode",
+        "pollIntervalSec",
+        "serverPort",
+        "autoOpenBrowser"
+      ],
+      "enums": {
+        "bollProfile": ["population", "sample"],
+        "theme": ["dark", "light"],
+        "colorConvention": ["market_adaptive", "cn_red_up", "intl_green_up"],
+        "displayCurrency": ["NATIVE", "CNY", "HKD", "USD"],
+        "baseCurrency": ["CNY", "HKD", "USD"]
+      },
+      "factorWeightKeys": ["value", "quality", "growth", "momentum", "lowVol", "priceVol"]
+    }
+  },
+  "serverSecurity": {
+    "bindHost": "127.0.0.1",
+    "tokenHeader": "X-WB-Token",
+    "unauthorizedStatus": 403,
+    "protectedWriteEndpoints": [
+      "POST /api/refresh",
+      "POST|PUT /api/config/watchlist",
+      "POST|PUT /api/config/portfolio",
+      "POST|PUT /api/config/alerts",
+      "POST|PUT /api/config/settings",
+      "POST /api/alerts/ack"
+    ],
+    "readEndpoints": [
+      "GET /",
+      "GET /index.html",
+      "GET /api/health",
+      "GET /api/board",
+      "GET /api/board?scope=quotes",
+      "GET /api/quotes",
+      "GET /api/kline",
+      "GET /api/resolve",
+      "GET /api/export/snapshot"
+    ],
+    "autoFullRefreshLocks": {
+      "maxPerLocalDay": 1,
+      "minCooldownSec": 300
+    }
+  },
+  "redactionPolicy": {
+    "cliFlag": "--redact-portfolio",
+    "scrubbedLocations": [
+      "board.portfolio",
+      "board.rows (portfolioOnly === true)",
+      "board.klines (portfolioOnly symbols)",
+      "board.factors (portfolioOnly symbols in rows/rankings/byMarket)",
+      "board.alerts (portfolioOnly symbols in activeAlerts/newlyTriggered/recentHistory & config.alerts)",
+      "board.meta.health & board.meta.warnings & board.dca & board.calendarEvents (portfolioOnly symbols)"
+    ]
+  },
+  "packagingBlacklist": [
+    "config/portfolio.json",
+    "cache/",
+    "state/",
+    "output/",
+    "dist/",
+    "__pycache__/",
+    ".git/",
+    "*.bak*",
+    "*.pyc",
+    "*.pyo"
+  ],
+  "frontendArchitecture": {
+    "modulePattern": "window.WB IIFE (zero ES Module import/export)",
+    "bootstrapScriptId": "wb-bootstrap-data",
+    "bootstrapMimeType": "application/json",
+    "bootstrapEscapes": ["&->\\u0026", "<->\\u003c", ">->\\u003e", "U+2028", "U+2029"],
+    "maxStaticHtmlBytes": 2097152,
+    "zeroExternalCdn": true,
+    "pureCalcExports": {
+      "indicators": "window.WB.IndicatorsLite.calcChartIndicators(bars, seedState, bollProfile)",
+      "dca": "window.WB.DcaEngine.runDcaBacktest(series, params)",
+      "lumpSum": "window.WB.DcaEngine.runLumpSum(series, totalAmount, years, feeRate)",
+      "factorSlider": "window.WB.FactorSlider.recompute(rows, weights)"
+    }
+  }
+}

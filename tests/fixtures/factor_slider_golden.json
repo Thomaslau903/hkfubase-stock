@@ -1,0 +1,1880 @@
+{
+  "schemaVersion": "2.0",
+  "fixtureName": "factor_slider_golden",
+  "tolerance": 1e-09,
+  "clusterKeys": [
+    "value",
+    "quality",
+    "growth",
+    "momentum",
+    "lowVol",
+    "priceVol"
+  ],
+  "sampleGateTests": {
+    "CN": {
+      "market": "CN",
+      "sampleSize": 16,
+      "sampleGateThreshold": 15,
+      "backtestEligible": true,
+      "sampleWarning": null,
+      "rankings": [
+        "SH:600016",
+        "SH:600015",
+        "SH:600014",
+        "SH:600013",
+        "SH:600008",
+        "SH:600007",
+        "SH:600009",
+        "SH:600012",
+        "SH:600010",
+        "SH:600006",
+        "SH:600011",
+        "SH:600005",
+        "SH:600004",
+        "SH:600003",
+        "SH:600002",
+        "SH:600001"
+      ]
+    },
+    "HK": {
+      "market": "HK",
+      "sampleSize": 5,
+      "sampleGateThreshold": 15,
+      "backtestEligible": false,
+      "sampleWarning": "MARKET_SAMPLE_LT_15_DESCRIPTIVE_ONLY",
+      "rankings": [
+        "HK:00704",
+        "HK:00703",
+        "HK:00702",
+        "HK:00701",
+        "HK:00700"
+      ]
+    }
+  },
+  "items": [
+    {
+      "symbol": "SH:600001",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": -1.2544,
+          "score": 29.09,
+          "withinMarketPctRank": 0.0,
+          "subCount": 4
+        },
+        "quality": {
+          "z": -1.5708,
+          "score": 23.82,
+          "withinMarketPctRank": 0.0,
+          "subCount": 3
+        },
+        "growth": {
+          "z": -1.5669,
+          "score": 23.88,
+          "withinMarketPctRank": 0.0,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": -1.4904,
+          "score": 25.16,
+          "withinMarketPctRank": 0.0,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": 0.6022,
+          "score": 60.04,
+          "withinMarketPctRank": 86.67,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": -1.4556,
+          "score": 25.74,
+          "withinMarketPctRank": 0.0,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "SH:600002",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": -1.1239,
+          "score": 31.27,
+          "withinMarketPctRank": 6.67,
+          "subCount": 5
+        },
+        "quality": {
+          "z": -0.5426,
+          "score": 40.96,
+          "withinMarketPctRank": 6.67,
+          "subCount": 6
+        },
+        "growth": {
+          "z": -1.245,
+          "score": 29.25,
+          "withinMarketPctRank": 6.67,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": -1.167,
+          "score": 30.55,
+          "withinMarketPctRank": 6.67,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": 0.1794,
+          "score": 52.99,
+          "withinMarketPctRank": 60.0,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": -1.0565,
+          "score": 32.39,
+          "withinMarketPctRank": 6.67,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "SH:600003",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": -0.8711,
+          "score": 35.48,
+          "withinMarketPctRank": 13.33,
+          "subCount": 5
+        },
+        "quality": {
+          "z": -0.1562,
+          "score": 47.4,
+          "withinMarketPctRank": 33.33,
+          "subCount": 6
+        },
+        "growth": {
+          "z": -0.9232,
+          "score": 34.61,
+          "withinMarketPctRank": 13.33,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": -0.8435,
+          "score": 35.94,
+          "withinMarketPctRank": 13.33,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": -0.2435,
+          "score": 45.94,
+          "withinMarketPctRank": 33.33,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": -0.6575,
+          "score": 39.04,
+          "withinMarketPctRank": 20.0,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "SH:600004",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": -0.615,
+          "score": 39.75,
+          "withinMarketPctRank": 26.67,
+          "subCount": 5
+        },
+        "quality": {
+          "z": 0.2302,
+          "score": 53.84,
+          "withinMarketPctRank": 73.33,
+          "subCount": 6
+        },
+        "growth": {
+          "z": -0.6013,
+          "score": 39.98,
+          "withinMarketPctRank": 20.0,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": -0.52,
+          "score": 41.33,
+          "withinMarketPctRank": 20.0,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": -0.6664,
+          "score": 38.89,
+          "withinMarketPctRank": 6.67,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": -0.2584,
+          "score": 45.69,
+          "withinMarketPctRank": 40.0,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "SH:600005",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": -0.355,
+          "score": 44.08,
+          "withinMarketPctRank": 40.0,
+          "subCount": 5
+        },
+        "quality": {
+          "z": 0.6166,
+          "score": 60.28,
+          "withinMarketPctRank": 100.0,
+          "subCount": 6
+        },
+        "growth": {
+          "z": -0.2794,
+          "score": 45.34,
+          "withinMarketPctRank": 33.33,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": -0.1965,
+          "score": 46.73,
+          "withinMarketPctRank": 26.67,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": -1.0893,
+          "score": 31.84,
+          "withinMarketPctRank": 0.0,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": 0.1407,
+          "score": 52.35,
+          "withinMarketPctRank": 60.0,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "SH:600006",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": -0.7785,
+          "score": 37.03,
+          "withinMarketPctRank": 20.0,
+          "subCount": 5
+        },
+        "quality": {
+          "z": 0.4138,
+          "score": 56.9,
+          "withinMarketPctRank": 93.33,
+          "subCount": 6
+        },
+        "growth": {
+          "z": 0.0424,
+          "score": 50.71,
+          "withinMarketPctRank": 46.67,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": 0.127,
+          "score": 52.12,
+          "withinMarketPctRank": 46.67,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": -0.6516,
+          "score": 39.14,
+          "withinMarketPctRank": 13.33,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": 0.5398,
+          "score": 59.0,
+          "withinMarketPctRank": 73.33,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "SH:600007",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": -0.5073,
+          "score": 41.54,
+          "withinMarketPctRank": 33.33,
+          "subCount": 5
+        },
+        "quality": {
+          "z": -0.3653,
+          "score": 43.91,
+          "withinMarketPctRank": 20.0,
+          "subCount": 6
+        },
+        "growth": {
+          "z": 0.3643,
+          "score": 56.07,
+          "withinMarketPctRank": 66.67,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": 0.4505,
+          "score": 57.51,
+          "withinMarketPctRank": 73.33,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": 0.7555,
+          "score": 62.59,
+          "withinMarketPctRank": 93.33,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": 0.9389,
+          "score": 65.65,
+          "withinMarketPctRank": 93.33,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "SH:600008",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": -0.2285,
+          "score": 46.19,
+          "withinMarketPctRank": 46.67,
+          "subCount": 5
+        },
+        "quality": {
+          "z": 0.0375,
+          "score": 50.62,
+          "withinMarketPctRank": 53.33,
+          "subCount": 6
+        },
+        "growth": {
+          "z": 0.6862,
+          "score": 61.44,
+          "withinMarketPctRank": 80.0,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": -0.0784,
+          "score": 48.69,
+          "withinMarketPctRank": 33.33,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": 0.3326,
+          "score": 55.54,
+          "withinMarketPctRank": 66.67,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": 1.338,
+          "score": 72.3,
+          "withinMarketPctRank": 100.0,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "SH:600009",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": 0.0604,
+          "score": 51.01,
+          "withinMarketPctRank": 60.0,
+          "subCount": 5
+        },
+        "quality": {
+          "z": -0.1893,
+          "score": 46.85,
+          "withinMarketPctRank": 26.67,
+          "subCount": 6
+        },
+        "growth": {
+          "z": 0.1351,
+          "score": 52.25,
+          "withinMarketPctRank": 53.33,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": 0.2451,
+          "score": 54.08,
+          "withinMarketPctRank": 53.33,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": -0.0903,
+          "score": 48.5,
+          "withinMarketPctRank": 40.0,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": 0.8642,
+          "score": 64.4,
+          "withinMarketPctRank": 80.0,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "SH:600010",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": 0.3625,
+          "score": 56.04,
+          "withinMarketPctRank": 73.33,
+          "subCount": 5
+        },
+        "quality": {
+          "z": 0.1971,
+          "score": 53.29,
+          "withinMarketPctRank": 66.67,
+          "subCount": 6
+        },
+        "growth": {
+          "z": -0.4816,
+          "score": 41.97,
+          "withinMarketPctRank": 26.67,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": 0.5685,
+          "score": 59.48,
+          "withinMarketPctRank": 80.0,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": -0.5132,
+          "score": 41.45,
+          "withinMarketPctRank": 20.0,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": -0.614,
+          "score": 39.77,
+          "withinMarketPctRank": 26.67,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "SH:600011",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": -0.0058,
+          "score": 49.9,
+          "withinMarketPctRank": 53.33,
+          "subCount": 5
+        },
+        "quality": {
+          "z": -0.0057,
+          "score": 49.9,
+          "withinMarketPctRank": 46.67,
+          "subCount": 6
+        },
+        "growth": {
+          "z": -0.1598,
+          "score": 47.34,
+          "withinMarketPctRank": 40.0,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": -0.0405,
+          "score": 49.33,
+          "withinMarketPctRank": 40.0,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": -0.0754,
+          "score": 48.74,
+          "withinMarketPctRank": 46.67,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": -0.2149,
+          "score": 46.42,
+          "withinMarketPctRank": 46.67,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "SH:600012",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": 0.3399,
+          "score": 55.67,
+          "withinMarketPctRank": 66.67,
+          "subCount": 5
+        },
+        "quality": {
+          "z": 0.3807,
+          "score": 56.34,
+          "withinMarketPctRank": 80.0,
+          "subCount": 6
+        },
+        "growth": {
+          "z": 0.1621,
+          "score": 52.7,
+          "withinMarketPctRank": 60.0,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": 0.283,
+          "score": 54.72,
+          "withinMarketPctRank": 60.0,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": -0.4983,
+          "score": 41.69,
+          "withinMarketPctRank": 26.67,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": -0.7111,
+          "score": 38.15,
+          "withinMarketPctRank": 13.33,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "SH:600013",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": 0.7234,
+          "score": 62.06,
+          "withinMarketPctRank": 80.0,
+          "subCount": 5
+        },
+        "quality": {
+          "z": -0.3984,
+          "score": 43.36,
+          "withinMarketPctRank": 13.33,
+          "subCount": 6
+        },
+        "growth": {
+          "z": 0.484,
+          "score": 58.07,
+          "withinMarketPctRank": 73.33,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": 0.6065,
+          "score": 60.11,
+          "withinMarketPctRank": 86.67,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": 0.9088,
+          "score": 65.15,
+          "withinMarketPctRank": 100.0,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": -0.312,
+          "score": 44.8,
+          "withinMarketPctRank": 33.33,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "SH:600014",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": 1.1665,
+          "score": 69.44,
+          "withinMarketPctRank": 86.67,
+          "subCount": 5
+        },
+        "quality": {
+          "z": -0.012,
+          "score": 49.8,
+          "withinMarketPctRank": 40.0,
+          "subCount": 6
+        },
+        "growth": {
+          "z": 0.8059,
+          "score": 63.43,
+          "withinMarketPctRank": 86.67,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": 0.93,
+          "score": 65.5,
+          "withinMarketPctRank": 100.0,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": 0.4859,
+          "score": 58.1,
+          "withinMarketPctRank": 73.33,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": 0.087,
+          "score": 51.45,
+          "withinMarketPctRank": 53.33,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "SH:600015",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": 1.6471,
+          "score": 77.45,
+          "withinMarketPctRank": 100.0,
+          "subCount": 5
+        },
+        "quality": {
+          "z": 0.3908,
+          "score": 56.51,
+          "withinMarketPctRank": 86.67,
+          "subCount": 6
+        },
+        "growth": {
+          "z": 1.1277,
+          "score": 68.8,
+          "withinMarketPctRank": 93.33,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": 0.4011,
+          "score": 56.68,
+          "withinMarketPctRank": 66.67,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": 0.063,
+          "score": 51.05,
+          "withinMarketPctRank": 53.33,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": 0.4861,
+          "score": 58.1,
+          "withinMarketPctRank": 66.67,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "SH:600016",
+      "market": "CN",
+      "clusters": {
+        "value": {
+          "z": 1.1887,
+          "score": 69.81,
+          "withinMarketPctRank": 93.33,
+          "subCount": 5
+        },
+        "quality": {
+          "z": 0.1879,
+          "score": 53.13,
+          "withinMarketPctRank": 60.0,
+          "subCount": 6
+        },
+        "growth": {
+          "z": 1.4496,
+          "score": 74.16,
+          "withinMarketPctRank": 100.0,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": 0.7246,
+          "score": 62.08,
+          "withinMarketPctRank": 93.33,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": 0.5007,
+          "score": 58.35,
+          "withinMarketPctRank": 80.0,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": 0.8852,
+          "score": 64.75,
+          "withinMarketPctRank": 86.67,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "HK:00700",
+      "market": "HK",
+      "clusters": {
+        "value": {
+          "z": -0.1371,
+          "score": 47.72,
+          "withinMarketPctRank": 50.0,
+          "subCount": 5
+        },
+        "quality": {
+          "z": -1.4142,
+          "score": 26.43,
+          "withinMarketPctRank": 0.0,
+          "subCount": 6
+        },
+        "growth": {
+          "z": -1.3416,
+          "score": 27.64,
+          "withinMarketPctRank": 0.0,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": -1.4142,
+          "score": 26.43,
+          "withinMarketPctRank": 0.0,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": 0.7071,
+          "score": 61.79,
+          "withinMarketPctRank": 100.0,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": -1.4142,
+          "score": 26.43,
+          "withinMarketPctRank": 0.0,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "HK:00701",
+      "market": "HK",
+      "clusters": {
+        "value": {
+          "z": -0.2899,
+          "score": 45.17,
+          "withinMarketPctRank": 0.0,
+          "subCount": 5
+        },
+        "quality": {
+          "z": -0.7071,
+          "score": 38.21,
+          "withinMarketPctRank": 25.0,
+          "subCount": 6
+        },
+        "growth": {
+          "z": -0.4472,
+          "score": 42.55,
+          "withinMarketPctRank": 33.33,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": -0.7071,
+          "score": 38.21,
+          "withinMarketPctRank": 25.0,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": 0.3536,
+          "score": 55.89,
+          "withinMarketPctRank": 75.0,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": -0.7071,
+          "score": 38.21,
+          "withinMarketPctRank": 25.0,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "HK:00702",
+      "market": "HK",
+      "clusters": {
+        "value": {
+          "z": -0.1394,
+          "score": 47.68,
+          "withinMarketPctRank": 25.0,
+          "subCount": 5
+        },
+        "quality": {
+          "z": 0.0,
+          "score": 50.0,
+          "withinMarketPctRank": 50.0,
+          "subCount": 6
+        },
+        "growth": {
+          "z": 0.4472,
+          "score": 57.45,
+          "withinMarketPctRank": 66.67,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": 0.0,
+          "score": 50.0,
+          "withinMarketPctRank": 50.0,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": 0.0,
+          "score": 50.0,
+          "withinMarketPctRank": 50.0,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": 0.0,
+          "score": 50.0,
+          "withinMarketPctRank": 50.0,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "HK:00703",
+      "market": "HK",
+      "clusters": {
+        "value": {
+          "z": 0.124,
+          "score": 52.07,
+          "withinMarketPctRank": 75.0,
+          "subCount": 5
+        },
+        "quality": {
+          "z": 0.7071,
+          "score": 61.79,
+          "withinMarketPctRank": 75.0,
+          "subCount": 6
+        },
+        "growth": {
+          "z": 1.3416,
+          "score": 72.36,
+          "withinMarketPctRank": 100.0,
+          "subCount": 4
+        },
+        "momentum": {
+          "z": 0.7071,
+          "score": 61.79,
+          "withinMarketPctRank": 75.0,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": -0.3536,
+          "score": 44.11,
+          "withinMarketPctRank": 25.0,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": 0.7071,
+          "score": 61.79,
+          "withinMarketPctRank": 75.0,
+          "subCount": 4
+        }
+      }
+    },
+    {
+      "symbol": "HK:00704",
+      "market": "HK",
+      "clusters": {
+        "value": {
+          "z": 0.4422,
+          "score": 57.37,
+          "withinMarketPctRank": 100.0,
+          "subCount": 5
+        },
+        "quality": {
+          "z": 1.4142,
+          "score": 73.57,
+          "withinMarketPctRank": 100.0,
+          "subCount": 6
+        },
+        "growth": {
+          "z": null,
+          "score": null,
+          "withinMarketPctRank": null,
+          "subCount": 0
+        },
+        "momentum": {
+          "z": 1.4142,
+          "score": 73.57,
+          "withinMarketPctRank": 100.0,
+          "subCount": 4
+        },
+        "lowVol": {
+          "z": -0.7071,
+          "score": 38.21,
+          "withinMarketPctRank": 0.0,
+          "subCount": 4
+        },
+        "priceVol": {
+          "z": 1.4142,
+          "score": 73.57,
+          "withinMarketPctRank": 100.0,
+          "subCount": 4
+        }
+      }
+    }
+  ],
+  "weightPresets": [
+    {
+      "id": "default_balanced",
+      "weights": {
+        "value": 0.2,
+        "quality": 0.2,
+        "growth": 0.15,
+        "momentum": 0.15,
+        "lowVol": 0.15,
+        "priceVol": 0.15
+      },
+      "expected": {
+        "weightsNormalized": {
+          "value": 0.2,
+          "quality": 0.2,
+          "growth": 0.15,
+          "momentum": 0.15,
+          "lowVol": 0.15,
+          "priceVol": 0.15
+        },
+        "items": [
+          {
+            "symbol": "SH:600001",
+            "market": "CN",
+            "compositeScore": 30.805000000000003,
+            "compositeZ": -1.151645,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 0.0,
+            "withinMarketRank": 16
+          },
+          {
+            "symbol": "SH:600002",
+            "market": "CN",
+            "compositeScore": 36.223,
+            "compositeZ": -0.8266650000000001,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 6.666666666666667,
+            "withinMarketRank": 15
+          },
+          {
+            "symbol": "SH:600003",
+            "market": "CN",
+            "compositeScore": 39.905499999999996,
+            "compositeZ": -0.605615,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 13.333333333333334,
+            "withinMarketRank": 14
+          },
+          {
+            "symbol": "SH:600004",
+            "market": "CN",
+            "compositeScore": 43.601499999999994,
+            "compositeZ": -0.383875,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 20.0,
+            "withinMarketRank": 13
+          },
+          {
+            "symbol": "SH:600005",
+            "market": "CN",
+            "compositeScore": 47.311,
+            "compositeZ": -0.16135499999999997,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 26.666666666666668,
+            "withinMarketRank": 12
+          },
+          {
+            "symbol": "SH:600006",
+            "market": "CN",
+            "compositeScore": 48.93150000000001,
+            "compositeZ": -0.06430000000000002,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 40.0,
+            "withinMarketRank": 10
+          },
+          {
+            "symbol": "SH:600007",
+            "market": "CN",
+            "compositeScore": 53.363,
+            "compositeZ": 0.20185999999999996,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 66.66666666666666,
+            "withinMarketRank": 6
+          },
+          {
+            "symbol": "SH:600008",
+            "market": "CN",
+            "compositeScore": 55.057500000000005,
+            "compositeZ": 0.30356000000000005,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 73.33333333333333,
+            "withinMarketRank": 5
+          },
+          {
+            "symbol": "SH:600009",
+            "market": "CN",
+            "compositeScore": 52.456500000000005,
+            "compositeZ": 0.147335,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 60.0,
+            "withinMarketRank": 7
+          },
+          {
+            "symbol": "SH:600010",
+            "market": "CN",
+            "compositeScore": 49.2665,
+            "compositeZ": -0.044125,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 46.666666666666664,
+            "withinMarketRank": 9
+          },
+          {
+            "symbol": "SH:600011",
+            "market": "CN",
+            "compositeScore": 48.7345,
+            "compositeZ": -0.07589,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 33.33333333333333,
+            "withinMarketRank": 11
+          },
+          {
+            "symbol": "SH:600012",
+            "market": "CN",
+            "compositeScore": 50.491,
+            "compositeZ": 0.029474999999999987,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 53.333333333333336,
+            "withinMarketRank": 8
+          },
+          {
+            "symbol": "SH:600013",
+            "market": "CN",
+            "compositeScore": 55.3035,
+            "compositeZ": 0.31809499999999996,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 80.0,
+            "withinMarketRank": 4
+          },
+          {
+            "symbol": "SH:600014",
+            "market": "CN",
+            "compositeScore": 59.620000000000005,
+            "compositeZ": 0.5772200000000001,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 86.66666666666667,
+            "withinMarketRank": 3
+          },
+          {
+            "symbol": "SH:600015",
+            "market": "CN",
+            "compositeScore": 61.98650000000001,
+            "compositeZ": 0.7192649999999999,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 93.33333333333333,
+            "withinMarketRank": 2
+          },
+          {
+            "symbol": "SH:600016",
+            "market": "CN",
+            "compositeScore": 63.489,
+            "compositeZ": 0.8093349999999999,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 100.0,
+            "withinMarketRank": 1
+          },
+          {
+            "symbol": "HK:00700",
+            "market": "HK",
+            "compositeScore": 36.173500000000004,
+            "compositeZ": -0.8296950000000001,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 0.0,
+            "withinMarketRank": 5
+          },
+          {
+            "symbol": "HK:00701",
+            "market": "HK",
+            "compositeScore": 42.905,
+            "compositeZ": -0.42557,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 25.0,
+            "withinMarketRank": 4
+          },
+          {
+            "symbol": "HK:00702",
+            "market": "HK",
+            "compositeScore": 50.6535,
+            "compositeZ": 0.0392,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 50.0,
+            "withinMarketRank": 3
+          },
+          {
+            "symbol": "HK:00703",
+            "market": "HK",
+            "compositeScore": 58.77950000000001,
+            "compositeZ": 0.52655,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 75.0,
+            "withinMarketRank": 2
+          },
+          {
+            "symbol": "HK:00704",
+            "market": "HK",
+            "compositeScore": 63.51823529411764,
+            "compositeZ": 0.8111470588235294,
+            "coveragePct": 85.00000000000001,
+            "withinMarketPctRank": 100.0,
+            "withinMarketRank": 1
+          }
+        ],
+        "rankingsAll": [
+          "HK:00704",
+          "SH:600016",
+          "SH:600015",
+          "SH:600014",
+          "HK:00703",
+          "SH:600013",
+          "SH:600008",
+          "SH:600007",
+          "SH:600009",
+          "HK:00702",
+          "SH:600012",
+          "SH:600010",
+          "SH:600006",
+          "SH:600011",
+          "SH:600005",
+          "SH:600004",
+          "HK:00701",
+          "SH:600003",
+          "SH:600002",
+          "HK:00700",
+          "SH:600001"
+        ]
+      }
+    },
+    {
+      "id": "value_quality_tilt",
+      "weights": {
+        "value": 50.0,
+        "quality": 40.0,
+        "growth": 10.0,
+        "momentum": 0.0,
+        "lowVol": 0.0,
+        "priceVol": 0.0
+      },
+      "expected": {
+        "weightsNormalized": {
+          "value": 0.5,
+          "quality": 0.4,
+          "growth": 0.1,
+          "momentum": 0.0,
+          "lowVol": 0.0,
+          "priceVol": 0.0
+        },
+        "items": [
+          {
+            "symbol": "SH:600001",
+            "market": "CN",
+            "compositeScore": 26.461,
+            "compositeZ": -1.41221,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 0.0,
+            "withinMarketRank": 16
+          },
+          {
+            "symbol": "SH:600002",
+            "market": "CN",
+            "compositeScore": 34.943999999999996,
+            "compositeZ": -0.90349,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 6.666666666666667,
+            "withinMarketRank": 15
+          },
+          {
+            "symbol": "SH:600003",
+            "market": "CN",
+            "compositeScore": 40.161,
+            "compositeZ": -0.5903499999999999,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 13.333333333333334,
+            "withinMarketRank": 14
+          },
+          {
+            "symbol": "SH:600004",
+            "market": "CN",
+            "compositeScore": 45.409,
+            "compositeZ": -0.27555,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 26.666666666666668,
+            "withinMarketRank": 12
+          },
+          {
+            "symbol": "SH:600005",
+            "market": "CN",
+            "compositeScore": 50.686,
+            "compositeZ": 0.041200000000000035,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 60.0,
+            "withinMarketRank": 7
+          },
+          {
+            "symbol": "SH:600006",
+            "market": "CN",
+            "compositeScore": 46.346000000000004,
+            "compositeZ": -0.21949,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 33.33333333333333,
+            "withinMarketRank": 11
+          },
+          {
+            "symbol": "SH:600007",
+            "market": "CN",
+            "compositeScore": 43.941,
+            "compositeZ": -0.36333999999999994,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 20.0,
+            "withinMarketRank": 13
+          },
+          {
+            "symbol": "SH:600008",
+            "market": "CN",
+            "compositeScore": 49.487,
+            "compositeZ": -0.030630000000000004,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 46.666666666666664,
+            "withinMarketRank": 9
+          },
+          {
+            "symbol": "SH:600009",
+            "market": "CN",
+            "compositeScore": 49.470000000000006,
+            "compositeZ": -0.032010000000000004,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 40.0,
+            "withinMarketRank": 10
+          },
+          {
+            "symbol": "SH:600010",
+            "market": "CN",
+            "compositeScore": 53.533,
+            "compositeZ": 0.21192999999999998,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 66.66666666666666,
+            "withinMarketRank": 6
+          },
+          {
+            "symbol": "SH:600011",
+            "market": "CN",
+            "compositeScore": 49.644,
+            "compositeZ": -0.02116,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 53.333333333333336,
+            "withinMarketRank": 8
+          },
+          {
+            "symbol": "SH:600012",
+            "market": "CN",
+            "compositeScore": 55.641000000000005,
+            "compositeZ": 0.33844,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 80.0,
+            "withinMarketRank": 4
+          },
+          {
+            "symbol": "SH:600013",
+            "market": "CN",
+            "compositeScore": 54.181000000000004,
+            "compositeZ": 0.25074,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 73.33333333333333,
+            "withinMarketRank": 5
+          },
+          {
+            "symbol": "SH:600014",
+            "market": "CN",
+            "compositeScore": 60.983000000000004,
+            "compositeZ": 0.6590400000000001,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 86.66666666666667,
+            "withinMarketRank": 3
+          },
+          {
+            "symbol": "SH:600015",
+            "market": "CN",
+            "compositeScore": 68.209,
+            "compositeZ": 1.09264,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 100.0,
+            "withinMarketRank": 1
+          },
+          {
+            "symbol": "SH:600016",
+            "market": "CN",
+            "compositeScore": 63.57300000000001,
+            "compositeZ": 0.81447,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 93.33333333333333,
+            "withinMarketRank": 2
+          },
+          {
+            "symbol": "HK:00700",
+            "market": "HK",
+            "compositeScore": 37.196000000000005,
+            "compositeZ": -0.7683899999999999,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 0.0,
+            "withinMarketRank": 5
+          },
+          {
+            "symbol": "HK:00701",
+            "market": "HK",
+            "compositeScore": 42.124,
+            "compositeZ": -0.47251,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 25.0,
+            "withinMarketRank": 4
+          },
+          {
+            "symbol": "HK:00702",
+            "market": "HK",
+            "compositeScore": 49.58500000000001,
+            "compositeZ": -0.024979999999999995,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 50.0,
+            "withinMarketRank": 3
+          },
+          {
+            "symbol": "HK:00703",
+            "market": "HK",
+            "compositeScore": 57.98700000000001,
+            "compositeZ": 0.479,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 75.0,
+            "withinMarketRank": 2
+          },
+          {
+            "symbol": "HK:00704",
+            "market": "HK",
+            "compositeScore": 64.57,
+            "compositeZ": 0.8741999999999999,
+            "coveragePct": 90.0,
+            "withinMarketPctRank": 100.0,
+            "withinMarketRank": 1
+          }
+        ],
+        "rankingsAll": [
+          "SH:600015",
+          "HK:00704",
+          "SH:600016",
+          "SH:600014",
+          "HK:00703",
+          "SH:600012",
+          "SH:600013",
+          "SH:600010",
+          "SH:600005",
+          "SH:600011",
+          "HK:00702",
+          "SH:600008",
+          "SH:600009",
+          "SH:600006",
+          "SH:600004",
+          "SH:600007",
+          "HK:00701",
+          "SH:600003",
+          "HK:00700",
+          "SH:600002",
+          "SH:600001"
+        ]
+      }
+    },
+    {
+      "id": "momentum_pricevol_only",
+      "weights": {
+        "value": 0.0,
+        "quality": 0.0,
+        "growth": 0.0,
+        "momentum": 60.0,
+        "lowVol": 0.0,
+        "priceVol": 40.0
+      },
+      "expected": {
+        "weightsNormalized": {
+          "value": 0.0,
+          "quality": 0.0,
+          "growth": 0.0,
+          "momentum": 0.6,
+          "lowVol": 0.0,
+          "priceVol": 0.4
+        },
+        "items": [
+          {
+            "symbol": "SH:600001",
+            "market": "CN",
+            "compositeScore": 25.392,
+            "compositeZ": -1.47648,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 0.0,
+            "withinMarketRank": 16
+          },
+          {
+            "symbol": "SH:600002",
+            "market": "CN",
+            "compositeScore": 31.286,
+            "compositeZ": -1.1228,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 6.666666666666667,
+            "withinMarketRank": 15
+          },
+          {
+            "symbol": "SH:600003",
+            "market": "CN",
+            "compositeScore": 37.17999999999999,
+            "compositeZ": -0.7691,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 13.333333333333334,
+            "withinMarketRank": 14
+          },
+          {
+            "symbol": "SH:600004",
+            "market": "CN",
+            "compositeScore": 43.074,
+            "compositeZ": -0.41536,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 20.0,
+            "withinMarketRank": 13
+          },
+          {
+            "symbol": "SH:600005",
+            "market": "CN",
+            "compositeScore": 48.977999999999994,
+            "compositeZ": -0.06162000000000001,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 40.0,
+            "withinMarketRank": 10
+          },
+          {
+            "symbol": "SH:600006",
+            "market": "CN",
+            "compositeScore": 54.872,
+            "compositeZ": 0.29212,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 60.0,
+            "withinMarketRank": 7
+          },
+          {
+            "symbol": "SH:600007",
+            "market": "CN",
+            "compositeScore": 60.766000000000005,
+            "compositeZ": 0.64586,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 93.33333333333333,
+            "withinMarketRank": 2
+          },
+          {
+            "symbol": "SH:600008",
+            "market": "CN",
+            "compositeScore": 58.134,
+            "compositeZ": 0.48816000000000004,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 73.33333333333333,
+            "withinMarketRank": 5
+          },
+          {
+            "symbol": "SH:600009",
+            "market": "CN",
+            "compositeScore": 58.208000000000006,
+            "compositeZ": 0.49273999999999996,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 80.0,
+            "withinMarketRank": 4
+          },
+          {
+            "symbol": "SH:600010",
+            "market": "CN",
+            "compositeScore": 51.596,
+            "compositeZ": 0.0955,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 46.666666666666664,
+            "withinMarketRank": 9
+          },
+          {
+            "symbol": "SH:600011",
+            "market": "CN",
+            "compositeScore": 48.166,
+            "compositeZ": -0.11026000000000001,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 33.33333333333333,
+            "withinMarketRank": 11
+          },
+          {
+            "symbol": "SH:600012",
+            "market": "CN",
+            "compositeScore": 48.092,
+            "compositeZ": -0.11463999999999999,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 26.666666666666668,
+            "withinMarketRank": 12
+          },
+          {
+            "symbol": "SH:600013",
+            "market": "CN",
+            "compositeScore": 53.98599999999999,
+            "compositeZ": 0.23909999999999998,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 53.333333333333336,
+            "withinMarketRank": 8
+          },
+          {
+            "symbol": "SH:600014",
+            "market": "CN",
+            "compositeScore": 59.879999999999995,
+            "compositeZ": 0.5928,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 86.66666666666667,
+            "withinMarketRank": 3
+          },
+          {
+            "symbol": "SH:600015",
+            "market": "CN",
+            "compositeScore": 57.248,
+            "compositeZ": 0.4351,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 66.66666666666666,
+            "withinMarketRank": 6
+          },
+          {
+            "symbol": "SH:600016",
+            "market": "CN",
+            "compositeScore": 63.147999999999996,
+            "compositeZ": 0.78884,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 100.0,
+            "withinMarketRank": 1
+          },
+          {
+            "symbol": "HK:00700",
+            "market": "HK",
+            "compositeScore": 26.43,
+            "compositeZ": -1.4142,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 0.0,
+            "withinMarketRank": 5
+          },
+          {
+            "symbol": "HK:00701",
+            "market": "HK",
+            "compositeScore": 38.21,
+            "compositeZ": -0.7071,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 25.0,
+            "withinMarketRank": 4
+          },
+          {
+            "symbol": "HK:00702",
+            "market": "HK",
+            "compositeScore": 50.0,
+            "compositeZ": 0.0,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 50.0,
+            "withinMarketRank": 3
+          },
+          {
+            "symbol": "HK:00703",
+            "market": "HK",
+            "compositeScore": 61.79,
+            "compositeZ": 0.7071,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 75.0,
+            "withinMarketRank": 2
+          },
+          {
+            "symbol": "HK:00704",
+            "market": "HK",
+            "compositeScore": 73.57,
+            "compositeZ": 1.4142,
+            "coveragePct": 100.0,
+            "withinMarketPctRank": 100.0,
+            "withinMarketRank": 1
+          }
+        ],
+        "rankingsAll": [
+          "HK:00704",
+          "SH:600016",
+          "HK:00703",
+          "SH:600007",
+          "SH:600014",
+          "SH:600009",
+          "SH:600008",
+          "SH:600015",
+          "SH:600006",
+          "SH:600013",
+          "SH:600010",
+          "HK:00702",
+          "SH:600005",
+          "SH:600011",
+          "SH:600012",
+          "SH:600004",
+          "HK:00701",
+          "SH:600003",
+          "SH:600002",
+          "HK:00700",
+          "SH:600001"
+        ]
+      }
+    },
+    {
+      "id": "equal_all_6",
+      "weights": {
+        "value": 1.0,
+        "quality": 1.0,
+        "growth": 1.0,
+        "momentum": 1.0,
+        "lowVol": 1.0,
+        "priceVol": 1.0
+      },
+      "expected": {
+        "weightsNormalized": {
+          "value": 0.16666666666666666,
+          "quality": 0.16666666666666666,
+          "growth": 0.16666666666666666,
+          "momentum": 0.16666666666666666,
+          "lowVol": 0.16666666666666666,
+          "priceVol": 0.16666666666666666
+        },
+        "items": [
+          {
+            "symbol": "SH:600001",
+            "market": "CN",
+            "compositeScore": 31.288333333333338,
+            "compositeZ": -1.1226500000000001,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 0.0,
+            "withinMarketRank": 16
+          },
+          {
+            "symbol": "SH:600002",
+            "market": "CN",
+            "compositeScore": 36.23500000000001,
+            "compositeZ": -0.8259333333333333,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 6.666666666666667,
+            "withinMarketRank": 15
+          },
+          {
+            "symbol": "SH:600003",
+            "market": "CN",
+            "compositeScore": 39.735,
+            "compositeZ": -0.6158333333333335,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 13.333333333333334,
+            "withinMarketRank": 14
+          },
+          {
+            "symbol": "SH:600004",
+            "market": "CN",
+            "compositeScore": 43.24666666666667,
+            "compositeZ": -0.40515000000000007,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 20.0,
+            "withinMarketRank": 13
+          },
+          {
+            "symbol": "SH:600005",
+            "market": "CN",
+            "compositeScore": 46.77,
+            "compositeZ": -0.19381666666666666,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 26.666666666666668,
+            "withinMarketRank": 12
+          },
+          {
+            "symbol": "SH:600006",
+            "market": "CN",
+            "compositeScore": 49.15,
+            "compositeZ": -0.051183333333333324,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 46.666666666666664,
+            "withinMarketRank": 9
+          },
+          {
+            "symbol": "SH:600007",
+            "market": "CN",
+            "compositeScore": 54.54500000000001,
+            "compositeZ": 0.2727666666666667,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 66.66666666666666,
+            "withinMarketRank": 6
+          },
+          {
+            "symbol": "SH:600008",
+            "market": "CN",
+            "compositeScore": 55.79666666666667,
+            "compositeZ": 0.34790000000000004,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 80.0,
+            "withinMarketRank": 4
+          },
+          {
+            "symbol": "SH:600009",
+            "market": "CN",
+            "compositeScore": 52.848333333333336,
+            "compositeZ": 0.1708666666666667,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 60.0,
+            "withinMarketRank": 7
+          },
+          {
+            "symbol": "SH:600010",
+            "market": "CN",
+            "compositeScore": 48.666666666666664,
+            "compositeZ": -0.08011666666666666,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 40.0,
+            "withinMarketRank": 10
+          },
+          {
+            "symbol": "SH:600011",
+            "market": "CN",
+            "compositeScore": 48.605000000000004,
+            "compositeZ": -0.08368333333333335,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 33.33333333333333,
+            "withinMarketRank": 11
+          },
+          {
+            "symbol": "SH:600012",
+            "market": "CN",
+            "compositeScore": 49.87833333333334,
+            "compositeZ": -0.007283333333333351,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 53.333333333333336,
+            "withinMarketRank": 8
+          },
+          {
+            "symbol": "SH:600013",
+            "market": "CN",
+            "compositeScore": 55.591666666666676,
+            "compositeZ": 0.3353833333333334,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 73.33333333333333,
+            "withinMarketRank": 5
+          },
+          {
+            "symbol": "SH:600014",
+            "market": "CN",
+            "compositeScore": 59.62000000000001,
+            "compositeZ": 0.5772166666666667,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 86.66666666666667,
+            "withinMarketRank": 3
+          },
+          {
+            "symbol": "SH:600015",
+            "market": "CN",
+            "compositeScore": 61.43166666666668,
+            "compositeZ": 0.6859666666666666,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 93.33333333333333,
+            "withinMarketRank": 2
+          },
+          {
+            "symbol": "SH:600016",
+            "market": "CN",
+            "compositeScore": 63.71333333333334,
+            "compositeZ": 0.8227833333333334,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 100.0,
+            "withinMarketRank": 1
+          },
+          {
+            "symbol": "HK:00700",
+            "market": "HK",
+            "compositeScore": 36.07333333333334,
+            "compositeZ": -0.8357,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 0.0,
+            "withinMarketRank": 5
+          },
+          {
+            "symbol": "HK:00701",
+            "market": "HK",
+            "compositeScore": 43.040000000000006,
+            "compositeZ": -0.4174666666666666,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 25.0,
+            "withinMarketRank": 4
+          },
+          {
+            "symbol": "HK:00702",
+            "market": "HK",
+            "compositeScore": 50.855,
+            "compositeZ": 0.051300000000000005,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 50.0,
+            "withinMarketRank": 3
+          },
+          {
+            "symbol": "HK:00703",
+            "market": "HK",
+            "compositeScore": 58.985,
+            "compositeZ": 0.5388833333333334,
+            "coveragePct": 99.99999999999999,
+            "withinMarketPctRank": 75.0,
+            "withinMarketRank": 2
+          },
+          {
+            "symbol": "HK:00704",
+            "market": "HK",
+            "compositeScore": 63.257999999999996,
+            "compositeZ": 0.79554,
+            "coveragePct": 83.33333333333333,
+            "withinMarketPctRank": 100.0,
+            "withinMarketRank": 1
+          }
+        ],
+        "rankingsAll": [
+          "SH:600016",
+          "HK:00704",
+          "SH:600015",
+          "SH:600014",
+          "HK:00703",
+          "SH:600008",
+          "SH:600013",
+          "SH:600007",
+          "SH:600009",
+          "HK:00702",
+          "SH:600012",
+          "SH:600006",
+          "SH:600010",
+          "SH:600011",
+          "SH:600005",
+          "SH:600004",
+          "HK:00701",
+          "SH:600003",
+          "SH:600002",
+          "HK:00700",
+          "SH:600001"
+        ]
+      }
+    }
+  ]
+}

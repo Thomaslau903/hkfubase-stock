@@ -1,0 +1,25 @@
+# === Private User Data & Secrets (NEVER commit to GitHub!) ===
+config/portfolio.json
+config/*.bak*
+config/*.legacy*
+.env
+.env.*
+
+# === Runtime Cache, Local Alert State & Build Outputs ===
+cache/
+state/
+output/
+dist/
+site/
+
+# === Python / OS / IDE Artifacts ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.tmp
+*.tmp.*
+.pytest_cache/
+.mypy_cache/
+.vscode/
+.DS_Store
+Thumbs.db

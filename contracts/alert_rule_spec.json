@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "2.0",
+  "contractName": "alert_rule_spec",
+  "owner": "SIMON (Agent B - Analytics)",
+  "publicFunction": "evaluate_alerts(board: dict, alerts: dict, alert_state: dict, mode: str = 'full', now_utc: str | None = None) -> dict",
+  "returnShape": {
+    "newlyTriggered": "list[AlertEvent]",
+    "activeAlerts": "list[AlertEvent]",
+    "nextAlertState": "dict",
+    "needsFullRefresh": "bool",
+    "fullRefreshReason": "str | null"
+  },
+  "ruleSchema": {
+    "id": "string (unique rule identifier)",
+    "enabled": "bool",
+    "symbol": "Canonical symbol ('US:AAPL') or '*' wildcard across all non-INDEX rows",
+    "category": "price | intraday | technical | extreme | event",
+    "ruleType": "string (one of 34 locked ruleType enums below)",
+    "params": "dict (rule-specific parameters, e.g. threshold, period, keywords, days)",
+    "triggerMode": "edge (default) | level | once",
+    "cooldownMinutes": "number (overrides alerts.globalCooldownMinutes)",
+    "hysteresisPct": "number >= 0 (default 0.0; prevents whipsaw re-arming)",
+    "note": "string"
+  },
+  "stateIsolation": {
+    "stateKeyFormat": "{ruleId}::{symbol}",
+    "wildcardRule": "When rule.symbol == '*', rule expands to every non-INDEX row in board.rows with isolated per-symbol state key f'{ruleId}::{symbol}' so one symbol triggering never blocks another"
+  },
+  "stateMachine": {
+    "edge": "Fires iff conditionMet and state.armed and cooldownElapsed. After firing sets state.armed=false. Re-arms (state.armed=true) only when not conditionMet AND hysteresis re-arm condition is satisfied.",
+    "level": "Fires iff conditionMet and cooldownElapsed.",
+    "once": "Fires iff conditionMet and state.triggerCount == 0."
+  },
+  "ruleTypes": {
+    "price": {
+      "price_gte": { "params": ["threshold"], "trigger": "price >= threshold", "rearm": "price < threshold * (1 - hyst/100)" },
+      "price_lte": { "params": ["threshold"], "trigger": "price <= threshold", "rearm": "price > threshold * (1 + hyst/100)" },
+      "cross_above": { "params": ["threshold"], "trigger": "prevPrice <= threshold and price > threshold", "rearm": "price < threshold * (1 - hyst/100)" },
+      "cross_below": { "params": ["threshold"], "trigger": "prevPrice >= threshold and price < threshold", "rearm": "price > threshold * (1 + hyst/100)" },
+      "break_52w_high": { "params": [], "trigger": "price >= high52w", "rearm": "price < high52w * (1 - hyst/100)" },
+      "break_52w_low": { "params": [], "trigger": "price <= low52w", "rearm": "price > low52w * (1 + hyst/100)" }
+    },
+    "intraday": {
+      "pct_gte": { "params": ["threshold"], "trigger": "quote.pct >= threshold", "rearm": "quote.pct < threshold - hyst" },
+      "pct_lte": { "params": ["threshold"], "trigger": "quote.pct <= threshold", "rearm": "quote.pct > threshold + hyst" },
+      "amplitude_gte": { "params": ["threshold"], "trigger": "amplitudePct >= threshold", "rearm": "amplitudePct < threshold - hyst" },
+      "intraday_vol_ratio_gte": { "params": ["threshold"], "trigger": "intradayVolRatio >= threshold", "rearm": "intradayVolRatio < threshold * (1 - hyst/100)" },
+      "turnover_gte": { "params": ["threshold"], "trigger": "turnover >= threshold", "rearm": "turnover < threshold * (1 - hyst/100)" }
+    },
+    "technical": {
+      "macd_golden_cross": { "params": [], "trigger": "indicators.macd.signal == 'GOLDEN_CROSS'", "rearm": "signal != 'GOLDEN_CROSS'" },
+      "macd_dead_cross": { "params": [], "trigger": "indicators.macd.signal == 'DEAD_CROSS'", "rearm": "signal != 'DEAD_CROSS'" },
+      "kdj_golden_cross": { "params": [], "trigger": "indicators.kdj.signal == 'GOLDEN_CROSS'", "rearm": "signal != 'GOLDEN_CROSS'" },
+      "kdj_dead_cross": { "params": [], "trigger": "indicators.kdj.signal == 'DEAD_CROSS'", "rearm": "signal != 'DEAD_CROSS'" },
+      "price_cross_ma_up": { "params": ["period (default 20)"], "trigger": "maCrosses[str(period)] == 'UP' or (prevPrice <= maN and price > maN)", "rearm": "price < maN * (1 - hyst/100)" },
+      "price_cross_ma_down": { "params": ["period (default 20)"], "trigger": "maCrosses[str(period)] == 'DOWN' or (prevPrice >= maN and price < maN)", "rearm": "price > maN * (1 + hyst/100)" },
+      "boll_break_up": { "params": [], "trigger": "price > boll.up", "rearm": "price < boll.up * (1 - hyst/100)" },
+      "boll_break_low": { "params": [], "trigger": "price < boll.low", "rearm": "price > boll.low * (1 + hyst/100)" },
+      "divergence_bull": { "params": [], "trigger": "indicators.divergence.bullish == true", "rearm": "bullish == false" },
+      "divergence_bear": { "params": [], "trigger": "indicators.divergence.bearish == true", "rearm": "bearish == false" },
+      "mtf_resonance_change": { "params": ["target (optional)"], "trigger": "mtfResonance != prevMtfResonance (and matches target if specified)", "rearm": "mtfResonance == prevMtfResonance" }
+    },
+    "extreme": {
+      "rsi_gte": { "params": ["period (6|12|14|24, default 14)", "threshold"], "trigger": "rsi{period} >= threshold", "rearm": "rsi{period} < threshold - hyst" },
+      "rsi_lte": { "params": ["period (6|12|14|24, default 14)", "threshold"], "trigger": "rsi{period} <= threshold", "rearm": "rsi{period} > threshold + hyst" },
+      "kdj_j_gte": { "params": ["threshold"], "trigger": "kdj.j >= threshold", "rearm": "kdj.j < threshold - hyst" },
+      "kdj_j_lte": { "params": ["threshold"], "trigger": "kdj.j <= threshold", "rearm": "kdj.j > threshold + hyst" },
+      "boll_pctb_gte": { "params": ["threshold"], "trigger": "boll.pctB >= threshold", "rearm": "boll.pctB < threshold - hyst/100" },
+      "boll_pctb_lte": { "params": ["threshold"], "trigger": "boll.pctB <= threshold", "rearm": "boll.pctB > threshold + hyst/100" },
+      "dd_from_52w_lte": { "params": ["threshold"], "trigger": "ddFrom52wHighPct <= threshold", "rearm": "ddFrom52wHighPct > threshold + hyst" },
+      "dca_ma250_bias_lte": { "params": ["threshold"], "trigger": "bias250 <= threshold", "rearm": "bias250 > threshold + hyst" }
+    },
+    "event": {
+      "earnings_within_days": { "params": ["days (default 7)"], "trigger": "Upcoming EARNINGS calendar event or announcement within [0, days] of now_utc", "rearm": "event passes or marker changes" },
+      "new_financial_report": { "params": ["withinDays (default 3)"], "trigger": "New latest reportDate/noticeDate unseen in state.lastSeenMarker", "rearm": "marker recorded" },
+      "announcement_keyword": { "params": ["keywords", "categories (optional)"], "trigger": "Unseen announcement id matches any keyword in title/titleZh", "rearm": "announcement id added to seenAnnouncementIds" },
+      "ex_dividend_soon": { "params": ["days (default 7)"], "trigger": "Upcoming EX_DIVIDEND calendar event or recent DIVIDEND_BUYBACK announcement within [0, days]", "rearm": "event passes or marker changes" }
+    }
+  },
+  "needsFullRefreshConditions": {
+    "idempotencyGuarantee": "After watchboard.py executes fetch_all + enrich_full, subsequent enrich_quotes_fast with the same market snapshot returns needsFullRefresh=false",
+    "conditions": [
+      {
+        "code": "MISSING_PREV_BOARD",
+        "trigger": "mode == 'fast' and (prev_board is None or len(prev_board.rows) == 0)"
+      },
+      {
+        "code": "UNIVERSE_SYMBOL_ADDED",
+        "trigger": "quotes_bundle contains canonical symbol(s) absent from prev_board.rows"
+      },
+      {
+        "code": "MARKET_SESSION_ROLLOVER",
+        "trigger": "Any market sessions[m].localDate advanced beyond prev_board.meta.sessions[m].localDate, OR market transitioned to CLOSED while rows in that market still have klineMeta.lastBarComplete == false"
+      },
+      {
+        "code": "TECH_OR_EVENT_STALE",
+        "trigger": "prev_board.meta.generatedAtUtc is older than fullRefreshMaxAgeHours (default 12h), OR closed market klineMeta.endDate < session.localDate while technical/event alert rules are enabled and not yet refreshed for that localDate"
+      }
+    ]
+  }
+}

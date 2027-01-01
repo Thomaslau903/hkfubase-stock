@@ -1,0 +1,734 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stock-watchboard://contracts/data_contract_v2.json",
+  "title": "Stock Watchboard v2 Data Layer Contract (Agent A / OLIVA)",
+  "version": "2.0",
+  "owner": "Agent A (OLIVA)",
+  "invariants": {
+    "primaryKey": "symbol",
+    "canonicalSymbolPattern": "^(SH|SZ|BJ|HK|US|IDX):[A-Z0-9.]+$",
+    "defaultBenchmarks": [
+      "IDX:SH000300",
+      "IDX:HKHSI",
+      "IDX:HKHSTECH",
+      "IDX:USSPX",
+      "IDX:USNDX"
+    ],
+    "units": {
+      "monetary": "native_currency_yuan",
+      "volume": "shares",
+      "ratiosAndPct": "percentage_points_without_percent_sign",
+      "nullDiscipline": "Strict JSON null for missing values; forbidden: empty string, zero-substitute, dash, NaN, Infinity"
+    },
+    "forbiddenOperations": [
+      "reading config/portfolio.json",
+      "third-party Python imports",
+      "paid API keys",
+      "negative adjusted prices in qfq_geometric"
+    ]
+  },
+  "publicApi": {
+    "fetch_all": {
+      "signature": "fetch_all(symbols_spec: list[dict], settings: dict, allow_cache: bool = True, include_fx_history: bool = True) -> dict",
+      "returnsRef": "#/$defs/Board"
+    },
+    "fetch_quotes_only": {
+      "signature": "fetch_quotes_only(symbols_spec: list[dict], settings: dict, allow_cache: bool = False) -> dict",
+      "returnsRef": "#/$defs/QuotesBundle"
+    },
+    "fetch_kline_single": {
+      "signature": "fetch_kline_single(symbol: str, settings: dict, years: int = 10, allow_cache: bool = True, anchor_quote: dict | None = None) -> dict",
+      "returnsRef": "#/$defs/KlineSingleResult"
+    },
+    "fetch_fx_history": {
+      "signature": "fetch_fx_history(settings: dict, start_date: str | None = None, end_date: str | None = None, allow_cache: bool = True) -> dict",
+      "returnsRef": "#/$defs/FxHistory"
+    },
+    "resolve_symbol": {
+      "signature": "resolve_symbol(raw_input: str, settings: dict, allow_network: bool = True) -> dict",
+      "returnsRef": "#/$defs/ResolveSymbolResult"
+    }
+  },
+  "$defs": {
+    "Market": {
+      "type": "string",
+      "enum": ["CN", "HK", "US"]
+    },
+    "Currency": {
+      "type": "string",
+      "enum": ["CNY", "HKD", "USD"]
+    },
+    "AssetType": {
+      "type": "string",
+      "enum": ["EQUITY", "ETF", "ADR", "REIT", "INDEX"]
+    },
+    "SectorType": {
+      "type": "string",
+      "enum": ["NON_FINANCIAL", "BANK", "INSURANCE", "BROKER", "REIT"]
+    },
+    "BoardType": {
+      "type": "string",
+      "enum": ["MAIN", "GEM", "STAR", "BSE", "HK_MAIN", "US_REGULAR", "INDEX"]
+    },
+    "AdjustMethod": {
+      "type": "string",
+      "enum": ["qfq_geometric", "qfq_raw", "hfq", "unadjusted"]
+    },
+    "MarketState": {
+      "type": "string",
+      "enum": ["PRE", "OPEN", "LUNCH", "POST", "CLOSED"]
+    },
+    "AnnouncementCategory": {
+      "type": "string",
+      "enum": ["EARNINGS", "DIVIDEND_BUYBACK", "CORPORATE_ACTION", "OTHER"]
+    },
+    "NullableNumber": {
+      "type": ["number", "null"]
+    },
+    "NullableInteger": {
+      "type": ["integer", "null"]
+    },
+    "NullableString": {
+      "type": ["string", "null"]
+    },
+    "MarketSession": {
+      "type": "object",
+      "required": [
+        "tz",
+        "utcOffset",
+        "isDst",
+        "localDate",
+        "asOfLocal",
+        "state",
+        "elapsedMinutes",
+        "totalSessionMinutes"
+      ],
+      "properties": {
+        "tz": { "type": "string" },
+        "utcOffset": { "type": "string" },
+        "isDst": { "type": "boolean" },
+        "localDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "asOfLocal": { "type": "string" },
+        "state": { "$ref": "#/$defs/MarketState" },
+        "elapsedMinutes": { "type": "integer", "minimum": 0 },
+        "totalSessionMinutes": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "FxMatrix": {
+      "type": "object",
+      "required": ["USD", "CNY", "HKD"],
+      "properties": {
+        "USD": {
+          "type": "object",
+          "required": ["USD", "CNY", "HKD"],
+          "properties": {
+            "USD": { "type": "number" },
+            "CNY": { "type": "number" },
+            "HKD": { "type": "number" }
+          }
+        },
+        "CNY": {
+          "type": "object",
+          "required": ["USD", "CNY", "HKD"],
+          "properties": {
+            "USD": { "type": "number" },
+            "CNY": { "type": "number" },
+            "HKD": { "type": "number" }
+          }
+        },
+        "HKD": {
+          "type": "object",
+          "required": ["USD", "CNY", "HKD"],
+          "properties": {
+            "USD": { "type": "number" },
+            "CNY": { "type": "number" },
+            "HKD": { "type": "number" }
+          }
+        }
+      }
+    },
+    "FxRates": {
+      "type": "object",
+      "required": ["base", "asOfDate", "prevDate", "source", "isStale", "matrix", "prevMatrix"],
+      "properties": {
+        "base": { "type": "string", "const": "USD" },
+        "asOfDate": { "$ref": "#/$defs/NullableString" },
+        "prevDate": { "$ref": "#/$defs/NullableString" },
+        "source": { "type": "string" },
+        "isStale": { "type": "boolean" },
+        "matrix": { "$ref": "#/$defs/FxMatrix" },
+        "prevMatrix": { "$ref": "#/$defs/FxMatrix" }
+      }
+    },
+    "FxHistoryPoint": {
+      "type": "object",
+      "required": ["date", "USD_CNY", "USD_HKD", "HKD_CNY"],
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "USD_CNY": { "type": "number", "exclusiveMinimum": 0 },
+        "USD_HKD": { "type": "number", "exclusiveMinimum": 0 },
+        "HKD_CNY": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "FxHistory": {
+      "type": "object",
+      "required": ["source", "base", "startDate", "endDate", "isStale", "series"],
+      "properties": {
+        "source": { "type": "string" },
+        "base": { "type": "string", "const": "USD" },
+        "startDate": { "$ref": "#/$defs/NullableString" },
+        "endDate": { "$ref": "#/$defs/NullableString" },
+        "isStale": { "type": "boolean" },
+        "series": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/FxHistoryPoint" }
+        }
+      }
+    },
+    "ExtendedHours": {
+      "type": ["object", "null"],
+      "required": ["session", "price", "change", "pct", "time", "source"],
+      "properties": {
+        "session": { "type": "string", "enum": ["PRE", "POST"] },
+        "price": { "type": "number", "exclusiveMinimum": 0 },
+        "change": { "$ref": "#/$defs/NullableNumber" },
+        "pct": { "$ref": "#/$defs/NullableNumber" },
+        "time": { "$ref": "#/$defs/NullableString" },
+        "source": { "type": "string" }
+      }
+    },
+    "Quote": {
+      "type": "object",
+      "required": [
+        "price",
+        "prevClose",
+        "open",
+        "high",
+        "low",
+        "change",
+        "pct",
+        "volume",
+        "amount",
+        "currency",
+        "boardLot",
+        "turnover",
+        "volRatio",
+        "peTtm",
+        "peType",
+        "pb",
+        "totalCap",
+        "floatCap",
+        "quoteTime",
+        "marketState",
+        "extendedHours",
+        "source",
+        "status",
+        "isStale"
+      ],
+      "properties": {
+        "price": { "$ref": "#/$defs/NullableNumber" },
+        "prevClose": { "$ref": "#/$defs/NullableNumber" },
+        "open": { "$ref": "#/$defs/NullableNumber" },
+        "high": { "$ref": "#/$defs/NullableNumber" },
+        "low": { "$ref": "#/$defs/NullableNumber" },
+        "change": { "$ref": "#/$defs/NullableNumber" },
+        "pct": { "$ref": "#/$defs/NullableNumber" },
+        "volume": { "$ref": "#/$defs/NullableInteger" },
+        "amount": { "$ref": "#/$defs/NullableNumber" },
+        "currency": { "$ref": "#/$defs/Currency" },
+        "boardLot": { "$ref": "#/$defs/NullableInteger" },
+        "turnover": { "$ref": "#/$defs/NullableNumber" },
+        "volRatio": { "$ref": "#/$defs/NullableNumber" },
+        "peTtm": { "$ref": "#/$defs/NullableNumber" },
+        "peType": { "type": ["string", "null"], "enum": ["TTM", "DYNAMIC", "STATIC", null] },
+        "pb": { "$ref": "#/$defs/NullableNumber" },
+        "totalCap": { "$ref": "#/$defs/NullableNumber" },
+        "floatCap": { "$ref": "#/$defs/NullableNumber" },
+        "quoteTime": { "$ref": "#/$defs/NullableString" },
+        "marketState": { "$ref": "#/$defs/MarketState" },
+        "extendedHours": { "$ref": "#/$defs/ExtendedHours" },
+        "source": { "type": "string" },
+        "status": { "type": "string", "enum": ["ok", "degraded", "error"] },
+        "isStale": { "type": "boolean" }
+      }
+    },
+    "KlineBar": {
+      "type": "object",
+      "required": ["date", "open", "close", "high", "low", "volume", "amount", "turnover"],
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "open": { "type": "number", "exclusiveMinimum": 0 },
+        "close": { "type": "number", "exclusiveMinimum": 0 },
+        "high": { "type": "number", "exclusiveMinimum": 0 },
+        "low": { "type": "number", "exclusiveMinimum": 0 },
+        "volume": { "$ref": "#/$defs/NullableInteger" },
+        "amount": { "$ref": "#/$defs/NullableNumber" },
+        "turnover": { "$ref": "#/$defs/NullableNumber" }
+      }
+    },
+    "KlineMeta": {
+      "type": "object",
+      "required": [
+        "source",
+        "adjustMethod",
+        "count",
+        "startDate",
+        "endDate",
+        "lastBarComplete",
+        "isShortHistory",
+        "qualityWarning",
+        "status",
+        "isStale"
+      ],
+      "properties": {
+        "source": { "type": "string" },
+        "adjustMethod": { "$ref": "#/$defs/AdjustMethod" },
+        "count": { "type": "integer", "minimum": 0 },
+        "startDate": { "$ref": "#/$defs/NullableString" },
+        "endDate": { "$ref": "#/$defs/NullableString" },
+        "lastBarComplete": { "type": "boolean" },
+        "isShortHistory": { "type": "boolean" },
+        "qualityWarning": { "$ref": "#/$defs/NullableString" },
+        "status": { "type": "string", "enum": ["ok", "degraded", "error"] },
+        "isStale": { "type": "boolean" }
+      }
+    },
+    "EtfMeta": {
+      "type": ["object", "null"],
+      "required": [
+        "aum",
+        "trackingIndex",
+        "iopv",
+        "premiumDiscountPct",
+        "expenseRatio",
+        "dividendYieldTtm"
+      ],
+      "properties": {
+        "aum": { "$ref": "#/$defs/NullableNumber" },
+        "trackingIndex": { "$ref": "#/$defs/NullableString" },
+        "iopv": { "$ref": "#/$defs/NullableNumber" },
+        "premiumDiscountPct": { "$ref": "#/$defs/NullableNumber" },
+        "expenseRatio": { "$ref": "#/$defs/NullableNumber" },
+        "dividendYieldTtm": { "$ref": "#/$defs/NullableNumber" }
+      }
+    },
+    "FinancialPeriod": {
+      "type": "object",
+      "required": [
+        "reportDate",
+        "noticeDate",
+        "startDate",
+        "fiscalYear",
+        "periodType",
+        "isCumulative",
+        "reportTypeName",
+        "reportCurrency",
+        "accountingStandard",
+        "revenue",
+        "grossProfit",
+        "operatingProfit",
+        "netProfit",
+        "deductedNetProfit",
+        "epsBasic",
+        "epsDiluted",
+        "bps",
+        "dps",
+        "totalAssets",
+        "totalLiabilities",
+        "totalEquity",
+        "parentEquity",
+        "currentAssets",
+        "currentLiabilities",
+        "cashAndEquivalents",
+        "shortTermDebt",
+        "longTermDebt",
+        "totalDebt",
+        "sharesOutstanding",
+        "operatingCashFlow",
+        "investingCashFlow",
+        "financingCashFlow",
+        "capex",
+        "freeCashFlow",
+        "grossMarginPct",
+        "netMarginPct",
+        "roePct",
+        "roaPct",
+        "roicPct",
+        "debtToAssetPct",
+        "currentRatio",
+        "quickRatio",
+        "revenueYoyPct",
+        "netProfitYoyPct",
+        "epsYoyPct",
+        "dividendYieldPct",
+        "dividendPayoutPct",
+        "dividendDesc"
+      ],
+      "properties": {
+        "reportDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "noticeDate": { "$ref": "#/$defs/NullableString" },
+        "startDate": { "$ref": "#/$defs/NullableString" },
+        "fiscalYear": { "$ref": "#/$defs/NullableInteger" },
+        "periodType": { "type": "string", "enum": ["FY", "H1", "Q1", "Q2", "Q3", "Q4", "OTHER"] },
+        "isCumulative": { "type": "boolean" },
+        "reportTypeName": { "$ref": "#/$defs/NullableString" },
+        "reportCurrency": { "type": "string" },
+        "accountingStandard": { "type": "string", "enum": ["CAS", "IFRS", "HKFRS", "US_GAAP", "OTHER"] },
+        "revenue": { "$ref": "#/$defs/NullableNumber" },
+        "grossProfit": { "$ref": "#/$defs/NullableNumber" },
+        "operatingProfit": { "$ref": "#/$defs/NullableNumber" },
+        "netProfit": { "$ref": "#/$defs/NullableNumber" },
+        "deductedNetProfit": { "$ref": "#/$defs/NullableNumber" },
+        "epsBasic": { "$ref": "#/$defs/NullableNumber" },
+        "epsDiluted": { "$ref": "#/$defs/NullableNumber" },
+        "bps": { "$ref": "#/$defs/NullableNumber" },
+        "dps": { "$ref": "#/$defs/NullableNumber" },
+        "totalAssets": { "$ref": "#/$defs/NullableNumber" },
+        "totalLiabilities": { "$ref": "#/$defs/NullableNumber" },
+        "totalEquity": { "$ref": "#/$defs/NullableNumber" },
+        "parentEquity": { "$ref": "#/$defs/NullableNumber" },
+        "currentAssets": { "$ref": "#/$defs/NullableNumber" },
+        "currentLiabilities": { "$ref": "#/$defs/NullableNumber" },
+        "cashAndEquivalents": { "$ref": "#/$defs/NullableNumber" },
+        "shortTermDebt": { "$ref": "#/$defs/NullableNumber" },
+        "longTermDebt": { "$ref": "#/$defs/NullableNumber" },
+        "totalDebt": { "$ref": "#/$defs/NullableNumber" },
+        "sharesOutstanding": { "$ref": "#/$defs/NullableNumber" },
+        "operatingCashFlow": { "$ref": "#/$defs/NullableNumber" },
+        "investingCashFlow": { "$ref": "#/$defs/NullableNumber" },
+        "financingCashFlow": { "$ref": "#/$defs/NullableNumber" },
+        "capex": { "$ref": "#/$defs/NullableNumber" },
+        "freeCashFlow": { "$ref": "#/$defs/NullableNumber" },
+        "grossMarginPct": { "$ref": "#/$defs/NullableNumber" },
+        "netMarginPct": { "$ref": "#/$defs/NullableNumber" },
+        "roePct": { "$ref": "#/$defs/NullableNumber" },
+        "roaPct": { "$ref": "#/$defs/NullableNumber" },
+        "roicPct": { "$ref": "#/$defs/NullableNumber" },
+        "debtToAssetPct": { "$ref": "#/$defs/NullableNumber" },
+        "currentRatio": { "$ref": "#/$defs/NullableNumber" },
+        "quickRatio": { "$ref": "#/$defs/NullableNumber" },
+        "revenueYoyPct": { "$ref": "#/$defs/NullableNumber" },
+        "netProfitYoyPct": { "$ref": "#/$defs/NullableNumber" },
+        "epsYoyPct": { "$ref": "#/$defs/NullableNumber" },
+        "dividendYieldPct": { "$ref": "#/$defs/NullableNumber" },
+        "dividendPayoutPct": { "$ref": "#/$defs/NullableNumber" },
+        "dividendDesc": { "$ref": "#/$defs/NullableString" }
+      }
+    },
+    "FundamentalsBundle": {
+      "type": "object",
+      "required": [
+        "status",
+        "source",
+        "reason",
+        "accountingStandard",
+        "reportCurrency",
+        "currencyMismatchWithQuote",
+        "latest",
+        "history"
+      ],
+      "properties": {
+        "status": { "type": "string", "enum": ["ok", "partial", "unavailable", "not_applicable", "error"] },
+        "source": { "$ref": "#/$defs/NullableString" },
+        "reason": { "$ref": "#/$defs/NullableString" },
+        "accountingStandard": { "$ref": "#/$defs/NullableString" },
+        "reportCurrency": { "$ref": "#/$defs/NullableString" },
+        "currencyMismatchWithQuote": { "type": "boolean" },
+        "latest": { "oneOf": [{ "$ref": "#/$defs/FinancialPeriod" }, { "type": "null" }] },
+        "history": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/FinancialPeriod" }
+        }
+      }
+    },
+    "AnnouncementItem": {
+      "type": "object",
+      "required": ["id", "title", "titleZh", "category", "formType", "date", "url", "docFormat", "lang"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "titleZh": { "type": "string" },
+        "category": { "$ref": "#/$defs/AnnouncementCategory" },
+        "formType": { "$ref": "#/$defs/NullableString" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "url": { "$ref": "#/$defs/NullableString" },
+        "docFormat": { "type": "string", "enum": ["PDF", "HTML", "TXT", "OTHER"] },
+        "lang": { "type": "string", "enum": ["ZH", "EN"] }
+      }
+    },
+    "AnnouncementsBundle": {
+      "type": "object",
+      "required": ["status", "source", "items"],
+      "properties": {
+        "status": { "type": "string", "enum": ["ok", "unavailable", "not_applicable", "error"] },
+        "source": { "$ref": "#/$defs/NullableString" },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/AnnouncementItem" }
+        }
+      }
+    },
+    "BenchmarkEntry": {
+      "type": "object",
+      "required": ["symbol", "name", "market", "currency", "quote", "klineMeta", "status"],
+      "properties": {
+        "symbol": { "type": "string" },
+        "name": { "type": "string" },
+        "market": { "$ref": "#/$defs/Market" },
+        "currency": { "$ref": "#/$defs/Currency" },
+        "quote": { "$ref": "#/$defs/Quote" },
+        "klineMeta": { "$ref": "#/$defs/KlineMeta" },
+        "status": { "type": "string", "enum": ["ok", "degraded", "error"] }
+      }
+    },
+    "Row": {
+      "type": "object",
+      "required": [
+        "symbol",
+        "inputCode",
+        "name",
+        "group",
+        "market",
+        "exchange",
+        "assetType",
+        "sectorType",
+        "industry",
+        "boardType",
+        "isST",
+        "isADR",
+        "priceLimitPct",
+        "currency",
+        "benchmarkSymbol",
+        "portfolioOnly",
+        "tags",
+        "quote",
+        "klineMeta",
+        "etfMeta",
+        "indicators",
+        "chartSeedState",
+        "fundamentalMetrics",
+        "factorScore",
+        "fundamentals",
+        "announcements"
+      ],
+      "properties": {
+        "symbol": { "type": "string" },
+        "inputCode": { "$ref": "#/$defs/NullableString" },
+        "name": { "type": "string" },
+        "group": { "type": "string" },
+        "market": { "$ref": "#/$defs/Market" },
+        "exchange": { "type": "string" },
+        "assetType": { "$ref": "#/$defs/AssetType" },
+        "sectorType": { "$ref": "#/$defs/SectorType" },
+        "industry": { "$ref": "#/$defs/NullableString" },
+        "boardType": { "$ref": "#/$defs/BoardType" },
+        "isST": { "type": "boolean" },
+        "isADR": { "type": "boolean" },
+        "priceLimitPct": { "$ref": "#/$defs/NullableNumber" },
+        "currency": { "$ref": "#/$defs/Currency" },
+        "benchmarkSymbol": { "type": "string" },
+        "portfolioOnly": { "type": "boolean" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "quote": { "$ref": "#/$defs/Quote" },
+        "klineMeta": { "$ref": "#/$defs/KlineMeta" },
+        "etfMeta": { "$ref": "#/$defs/EtfMeta" },
+        "indicators": { "type": ["object", "null"] },
+        "chartSeedState": { "type": ["object", "null"] },
+        "fundamentalMetrics": { "type": ["object", "null"] },
+        "factorScore": { "type": ["object", "null"] },
+        "fundamentals": { "$ref": "#/$defs/FundamentalsBundle" },
+        "announcements": { "$ref": "#/$defs/AnnouncementsBundle" }
+      }
+    },
+    "Board": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "meta",
+        "fxRates",
+        "fxHistory",
+        "groups",
+        "benchmarks",
+        "rows",
+        "klines",
+        "dca",
+        "portfolio",
+        "factors",
+        "alerts",
+        "calendarEvents",
+        "sources"
+      ],
+      "properties": {
+        "schemaVersion": { "type": "string", "const": "2.0" },
+        "meta": {
+          "type": "object",
+          "required": [
+            "generatedAtUtc",
+            "generatedAtLocal",
+            "elapsedMs",
+            "allowCache",
+            "redacted",
+            "klineWindowTruncated",
+            "warnings",
+            "sessions",
+            "health"
+          ],
+          "properties": {
+            "generatedAtUtc": { "type": "string" },
+            "generatedAtLocal": { "type": "string" },
+            "elapsedMs": { "type": "integer", "minimum": 0 },
+            "allowCache": { "type": "boolean" },
+            "redacted": { "type": "boolean" },
+            "klineWindowTruncated": { "type": "boolean" },
+            "warnings": { "type": "array", "items": { "type": "string" } },
+            "sessions": {
+              "type": "object",
+              "required": ["CN", "HK", "US"],
+              "properties": {
+                "CN": { "$ref": "#/$defs/MarketSession" },
+                "HK": { "$ref": "#/$defs/MarketSession" },
+                "US": { "$ref": "#/$defs/MarketSession" }
+              }
+            },
+            "health": {
+              "type": "object",
+              "required": ["totalSymbols", "quoteOk", "klineOk", "degradedSymbols", "failedTasks"],
+              "properties": {
+                "totalSymbols": { "type": "integer", "minimum": 0 },
+                "quoteOk": { "type": "integer", "minimum": 0 },
+                "klineOk": { "type": "integer", "minimum": 0 },
+                "degradedSymbols": { "type": "array", "items": { "type": "string" } },
+                "failedTasks": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "fxRates": { "$ref": "#/$defs/FxRates" },
+        "fxHistory": { "oneOf": [{ "$ref": "#/$defs/FxHistory" }, { "type": "null" }] },
+        "groups": { "type": "array", "items": { "type": "string" } },
+        "benchmarks": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/BenchmarkEntry" }
+        },
+        "rows": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Row" }
+        },
+        "klines": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/KlineBar" }
+          }
+        },
+        "dca": {
+          "type": "object",
+          "required": ["defaultSymbol", "candidates", "snapshots", "series"],
+          "properties": {
+            "defaultSymbol": { "$ref": "#/$defs/NullableString" },
+            "candidates": { "type": "array", "items": { "type": "string" } },
+            "snapshots": { "type": "object" },
+            "series": { "type": "object" }
+          }
+        },
+        "portfolio": { "type": ["object", "null"] },
+        "factors": { "type": ["object", "null"] },
+        "alerts": {
+          "type": "object",
+          "required": ["activeAlerts", "newlyTriggered", "recentHistory"],
+          "properties": {
+            "activeAlerts": { "type": "array" },
+            "newlyTriggered": { "type": "array" },
+            "recentHistory": { "type": "array" }
+          }
+        },
+        "calendarEvents": { "type": "array" },
+        "sources": {
+          "type": "object",
+          "required": ["quote", "kline", "fundamental", "announcement", "fx", "calendar"],
+          "properties": {
+            "quote": { "type": "string" },
+            "kline": { "type": "string" },
+            "fundamental": { "type": "string" },
+            "announcement": { "type": "string" },
+            "fx": { "type": "string" },
+            "calendar": { "type": "string" }
+          }
+        }
+      }
+    },
+    "QuotesBundle": {
+      "type": "object",
+      "required": ["schemaVersion", "meta", "fxRates", "benchmarks", "quotes", "sources"],
+      "properties": {
+        "schemaVersion": { "type": "string", "const": "2.0" },
+        "meta": { "type": "object" },
+        "fxRates": { "$ref": "#/$defs/FxRates" },
+        "benchmarks": {
+          "type": "object",
+          "additionalProperties": { "type": "object" }
+        },
+        "quotes": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/Quote" }
+        },
+        "sources": { "type": "object" }
+      }
+    },
+    "KlineSingleResult": {
+      "type": "object",
+      "required": ["symbol", "klineMeta", "bars"],
+      "properties": {
+        "symbol": { "type": "string" },
+        "klineMeta": { "$ref": "#/$defs/KlineMeta" },
+        "bars": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/KlineBar" }
+        }
+      }
+    },
+    "ResolveSymbolResult": {
+      "type": "object",
+      "required": [
+        "symbol",
+        "inputCode",
+        "valid",
+        "market",
+        "exchange",
+        "code",
+        "eastmoneySecid",
+        "tencentCode",
+        "yahooSymbol",
+        "assetType",
+        "boardType",
+        "currency",
+        "benchmarkSymbol",
+        "name",
+        "boardLot",
+        "cik",
+        "cninfoOrgId",
+        "error"
+      ],
+      "properties": {
+        "symbol": { "$ref": "#/$defs/NullableString" },
+        "inputCode": { "type": "string" },
+        "valid": { "type": "boolean" },
+        "market": { "oneOf": [{ "$ref": "#/$defs/Market" }, { "type": "null" }] },
+        "exchange": { "$ref": "#/$defs/NullableString" },
+        "code": { "$ref": "#/$defs/NullableString" },
+        "eastmoneySecid": { "$ref": "#/$defs/NullableString" },
+        "tencentCode": { "$ref": "#/$defs/NullableString" },
+        "yahooSymbol": { "$ref": "#/$defs/NullableString" },
+        "assetType": { "oneOf": [{ "$ref": "#/$defs/AssetType" }, { "type": "null" }] },
+        "boardType": { "oneOf": [{ "$ref": "#/$defs/BoardType" }, { "type": "null" }] },
+        "currency": { "oneOf": [{ "$ref": "#/$defs/Currency" }, { "type": "null" }] },
+        "benchmarkSymbol": { "$ref": "#/$defs/NullableString" },
+        "name": { "$ref": "#/$defs/NullableString" },
+        "boardLot": { "$ref": "#/$defs/NullableInteger" },
+        "cik": { "$ref": "#/$defs/NullableString" },
+        "cninfoOrgId": { "$ref": "#/$defs/NullableString" },
+        "error": { "$ref": "#/$defs/NullableString" }
+      }
+    }
+  }
+}

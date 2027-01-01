@@ -1,0 +1,198 @@
+{
+  "schemaVersion": "2.0",
+  "fixtureName": "alerts_state_golden",
+  "alertsConfig": {
+    "schemaVersion": 2,
+    "globalCooldownMinutes": 60,
+    "rules": [
+      {
+        "id": "r_price_aapl",
+        "enabled": true,
+        "symbol": "US:AAPL",
+        "category": "price",
+        "ruleType": "price_gte",
+        "params": {
+          "threshold": 240.0
+        },
+        "triggerMode": "edge",
+        "cooldownMinutes": 60,
+        "hysteresisPct": 0.5,
+        "note": "AAPL 突破 240 防抖测试"
+      },
+      {
+        "id": "r_wild_pct",
+        "enabled": true,
+        "symbol": "*",
+        "category": "intraday",
+        "ruleType": "pct_gte",
+        "params": {
+          "threshold": 3.0
+        },
+        "triggerMode": "edge",
+        "cooldownMinutes": 60,
+        "hysteresisPct": 0.2,
+        "note": "全自选通配符涨幅>=3%"
+      },
+      {
+        "id": "r_rsi6_high",
+        "enabled": true,
+        "symbol": "SH:600519",
+        "category": "extreme",
+        "ruleType": "rsi_gte",
+        "params": {
+          "period": 6,
+          "threshold": 80.0
+        },
+        "triggerMode": "edge",
+        "cooldownMinutes": 60,
+        "hysteresisPct": 2.0,
+        "note": "RSI6 超买"
+      },
+      {
+        "id": "r_ann_kw",
+        "enabled": true,
+        "symbol": "HK:00700",
+        "category": "event",
+        "ruleType": "announcement_keyword",
+        "params": {
+          "keywords": [
+            "回购",
+            "buyback"
+          ]
+        },
+        "triggerMode": "edge",
+        "cooldownMinutes": 0,
+        "hysteresisPct": 0.0,
+        "note": "回购公告"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "step": 1,
+      "desc": "Initial trigger: AAPL price_gte, wildcard on SH:600519 only, RSI6 on SH:600519, buyback ann on HK:00700",
+      "nowUtc": "2027-01-04T02:00:00Z",
+      "newlyTriggeredKeys": [
+        "r_ann_kw::HK:00700",
+        "r_price_aapl::US:AAPL",
+        "r_rsi6_high::SH:600519",
+        "r_wild_pct::SH:600519"
+      ],
+      "activeKeys": [
+        "r_ann_kw::HK:00700",
+        "r_price_aapl::US:AAPL",
+        "r_rsi6_high::SH:600519",
+        "r_wild_pct::SH:600519"
+      ],
+      "armedMap": {
+        "r_ann_kw::HK:00700": true,
+        "r_price_aapl::US:AAPL": false,
+        "r_rsi6_high::SH:600519": false,
+        "r_wild_pct::HK:00700": true,
+        "r_wild_pct::SH:600519": false,
+        "r_wild_pct::US:AAPL": true
+      }
+    },
+    {
+      "step": 2,
+      "desc": "Wildcard isolation: HK:00700 fires independently; AAPL inside hysteresis band stays disarmed; seen ann deduped",
+      "nowUtc": "2027-01-04T02:10:00Z",
+      "newlyTriggeredKeys": [
+        "r_wild_pct::HK:00700"
+      ],
+      "activeKeys": [
+        "r_rsi6_high::SH:600519",
+        "r_wild_pct::HK:00700",
+        "r_wild_pct::SH:600519"
+      ],
+      "armedMap": {
+        "r_ann_kw::HK:00700": true,
+        "r_price_aapl::US:AAPL": false,
+        "r_rsi6_high::SH:600519": false,
+        "r_wild_pct::HK:00700": false,
+        "r_wild_pct::SH:600519": false,
+        "r_wild_pct::US:AAPL": true
+      }
+    },
+    {
+      "step": 3,
+      "desc": "Whipsaw suppression: AAPL returns >=240 after cooldown but never exited hysteresis band -> no re-trigger",
+      "nowUtc": "2027-01-04T03:10:00Z",
+      "newlyTriggeredKeys": [],
+      "activeKeys": [
+        "r_price_aapl::US:AAPL"
+      ],
+      "armedMap": {
+        "r_ann_kw::HK:00700": true,
+        "r_price_aapl::US:AAPL": false,
+        "r_rsi6_high::SH:600519": true,
+        "r_wild_pct::HK:00700": true,
+        "r_wild_pct::SH:600519": true,
+        "r_wild_pct::US:AAPL": true
+      }
+    },
+    {
+      "step": 4,
+      "desc": "Hysteresis exit: AAPL drops below 238.8 -> re-arms",
+      "nowUtc": "2027-01-04T03:15:00Z",
+      "newlyTriggeredKeys": [],
+      "activeKeys": [],
+      "armedMap": {
+        "r_ann_kw::HK:00700": true,
+        "r_price_aapl::US:AAPL": true,
+        "r_rsi6_high::SH:600519": true,
+        "r_wild_pct::HK:00700": true,
+        "r_wild_pct::SH:600519": true,
+        "r_wild_pct::US:AAPL": true
+      }
+    },
+    {
+      "step": 5,
+      "desc": "Re-armed AAPL breaks 240 again + new announcement id hk_ann_2 fires",
+      "nowUtc": "2027-01-04T03:20:00Z",
+      "newlyTriggeredKeys": [
+        "r_ann_kw::HK:00700",
+        "r_price_aapl::US:AAPL"
+      ],
+      "activeKeys": [
+        "r_ann_kw::HK:00700",
+        "r_price_aapl::US:AAPL"
+      ],
+      "armedMap": {
+        "r_ann_kw::HK:00700": true,
+        "r_price_aapl::US:AAPL": false,
+        "r_rsi6_high::SH:600519": true,
+        "r_wild_pct::HK:00700": true,
+        "r_wild_pct::SH:600519": true,
+        "r_wild_pct::US:AAPL": true
+      }
+    }
+  ],
+  "needsFullRefreshCases": [
+    {
+      "case": "MISSING_PREV_BOARD",
+      "needsFullRefresh": true,
+      "reason": "MISSING_PREV_BOARD"
+    },
+    {
+      "case": "UNIVERSE_SYMBOL_ADDED",
+      "needsFullRefresh": true,
+      "reason": "UNIVERSE_SYMBOL_ADDED"
+    },
+    {
+      "case": "MARKET_SESSION_ROLLOVER",
+      "needsFullRefresh": true,
+      "reason": "MARKET_SESSION_ROLLOVER"
+    },
+    {
+      "case": "TECH_OR_EVENT_STALE",
+      "needsFullRefresh": true,
+      "reason": "TECH_OR_EVENT_STALE"
+    },
+    {
+      "case": "IDEMPOTENT_STEADY_STATE",
+      "needsFullRefresh": false,
+      "reason": null
+    }
+  ]
+}

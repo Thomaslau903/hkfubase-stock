@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "2.0",
+  "contractName": "dca_algorithm_spec",
+  "owner": "SIMON (Agent B - Analytics)",
+  "publicFunctions": {
+    "run_dca_backtest": "run_dca_backtest(series, amount, frequency='monthly', years=3, strategy='fixed_dca', fee_rate=0.0003) -> dict",
+    "run_lump_sum": "run_lump_sum(series, total_amount, years=3, fee_rate=0.0003) -> dict",
+    "calc_fx_attribution": "calc_fx_attribution(start_price, end_price, start_fx, end_fx, quantity=1.0) -> dict"
+  },
+  "dateAndCalendar": {
+    "epochDay": "date(Y, M, D).toordinal() - date(1970, 1, 1).toordinal() (JS: Math.floor(Date.UTC(Y, M-1, D) / 86400000))",
+    "lookbackCutoff": "if years is None or years <= 0: full series; else epochDay >= endEpochDay - floor(years * 365.25 + 0.5) (matches JS Math.round(years * 365.25))",
+    "frequencyBucketKeys": {
+      "monthly": "date.slice(0, 7) (YYYY-MM)",
+      "weekly": "floor((epochDay - 4) / 7) (Monday-Sunday ISO week bucket)",
+      "biweekly": "floor((epochDay - 4) / 14)"
+    },
+    "executionRule": "First trading day encountered in each new bucket buys at that day's close price"
+  },
+  "precomputationBeforeLookbackSlice": {
+    "ma250": "250-day simple moving average of close on FULL series; null for full index < 249",
+    "peak250": "Rolling 250-day max close on FULL series; null for full index < 19 (requires >= 20 bars)",
+    "antiLookahead": "Strategy multiplier on buy day at full index i uses t-1 values (full index i - 1); if i == 0, multiplier = 1.0"
+  },
+  "strategies": {
+    "fixed_dca": {
+      "multiplier": 1.0
+    },
+    "ma_deviation": {
+      "basis": "dev = (close[i-1] / ma250[i-1] - 1) * 100; if ma250[i-1] is null => 1.0",
+      "tiers": [
+        { "condition": "dev <= -20", "multiplier": 2.0 },
+        { "condition": "-20 < dev <= -10", "multiplier": 1.5 },
+        { "condition": "-10 < dev <= 0", "multiplier": 1.2 },
+        { "condition": "0 < dev <= 10", "multiplier": 1.0 },
+        { "condition": "10 < dev <= 20", "multiplier": 0.7 },
+        { "condition": "dev > 20", "multiplier": 0.4 }
+      ]
+    },
+    "drawdown": {
+      "basis": "dd = (close[i-1] / peak250[i-1] - 1) * 100; if peak250[i-1] is null => 1.0",
+      "tiers": [
+        { "condition": "dd <= -30", "multiplier": 2.0 },
+        { "condition": "-30 < dd <= -20", "multiplier": 1.6 },
+        { "condition": "-20 < dd <= -10", "multiplier": 1.3 },
+        { "condition": "-10 < dd <= -5", "multiplier": 1.1 },
+        { "condition": "dd > -5", "multiplier": 1.0 }
+      ]
+    }
+  },
+  "accountingAndMetrics": {
+    "grossContribution": "gross = amount * multiplier",
+    "fee": "fee = gross * fee_rate",
+    "netContribution": "net = gross * (1 - fee_rate)",
+    "sharesBought": "deltaShares = net / close[t]",
+    "cumulativeInvested": "invested += gross",
+    "value": "value = shares * close[t]",
+    "profit": "profit = value - invested",
+    "returnPct": "profit / invested * 100",
+    "xirrPct": {
+      "minDays": 30,
+      "dayCountBasis": 365.0,
+      "cashflows": "(-gross_j at buy epochDay_j), (+finalValue at endEpochDay)",
+      "solver": "Newton-Raphson with Bisection fallback on (-0.9999, upper]",
+      "unit": "annualized percentage points (r * 100); null if spanDays < 30"
+    },
+    "twrrPct": {
+      "dailyStep": "nav[0] = V_0 / CF_0 (= 1 - fee_rate); for t >= 1: nav[t] = nav[t-1] * (V_t / (V_{t-1} + CF_t))",
+      "totalReturn": "(nav[-1] - 1) * 100"
+    },
+    "maxDD_TWRR": "min over t of ((nav[t] / runningMax(nav[0..t]) - 1) * 100), non-positive percentage points",
+    "maxDD_Account": "M[t] = V_t / I_t; min over t of ((M[t] / runningMax(M[0..t]) - 1) * 100), non-positive percentage points",
+    "sharpe": "(mean(dailyTwrrRet) * 252 - 0.02) / (std(dailyTwrrRet, ddof=1) * sqrt(252)); null if < 20 days or zero std",
+    "calmar": "twrrAnnPct / abs(maxDD_TWRR); null if twrrAnnPct is null or maxDD_TWRR == 0"
+  },
+  "fxReturnAttribution": {
+    "description": "Exact zero-residual 3-term attribution in both return percentage and monetary PnL",
+    "returnIdentity": {
+      "rAsset": "endPrice / startPrice - 1",
+      "rFx": "endFx / startFx - 1",
+      "assetReturnPct": "rAsset * 100",
+      "fxReturnPct": "rFx * 100",
+      "crossTermPct": "(rAsset * rFx) * 100",
+      "totalReturnPct": "((1 + rAsset) * (1 + rFx) - 1) * 100",
+      "residualTolerance": 1e-9
+    },
+    "monetaryIdentity": {
+      "assetPnlBase": "Q * (endPrice - startPrice) * startFx",
+      "fxPnlBase": "Q * startPrice * (endFx - startFx)",
+      "crossPnlBase": "Q * (endPrice - startPrice) * (endFx - startFx)",
+      "totalPnlBase": "Q * (endPrice * endFx - startPrice * startFx)",
+      "residualTolerance": 1e-9
+    },
+    "portfolioDailyDecomposition": "Uses fxRates.prevMatrix vs fxRates.matrix; regular-session quote.price for primary valuation; US PRE/POST isolated in extendedHoursOverlay"
+  },
+  "crossLanguageTolerance": {
+    "dcaMetricsAbsDiff": 0.01,
+    "fxResidualAbsDiff": 1e-9
+  }
+}

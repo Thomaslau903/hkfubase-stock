@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 2,
+  "groups": [
+    "核心蓝筹",
+    "港股科技",
+    "美股核心",
+    "全球ETF"
+  ],
+  "benchmarks": [
+    "IDX:SH000300",
+    "IDX:HKHSI",
+    "IDX:HKHSTECH",
+    "IDX:USSPX",
+    "IDX:USNDX"
+  ],
+  "items": [
+    {
+      "symbol": "SH:600519",
+      "name": "贵州茅台",
+      "group": "核心蓝筹",
+      "assetType": "EQUITY",
+      "tags": ["消费龙头", "高ROE"],
+      "note": "A股核心白酒龙头"
+    },
+    {
+      "symbol": "SZ:300750",
+      "name": "宁德时代",
+      "group": "核心蓝筹",
+      "assetType": "EQUITY",
+      "tags": ["新能源", "创业板"],
+      "note": "全球动力电池龙头"
+    },
+    {
+      "symbol": "SH:510300",
+      "name": "沪深300ETF",
+      "group": "全球ETF",
+      "assetType": "ETF",
+      "tags": ["宽基ETF", "A股核心"],
+      "note": "A股核心宽基定投标的"
+    },
+    {
+      "symbol": "HK:00700",
+      "name": "腾讯控股",
+      "group": "港股科技",
+      "assetType": "EQUITY",
+      "tags": ["互联网", "现金牛"],
+      "note": "港股科技压舱石"
+    },
+    {
+      "symbol": "HK:09988",
+      "name": "阿里巴巴-W",
+      "group": "港股科技",
+      "assetType": "EQUITY",
+      "tags": ["电商", "云与AI"],
+      "note": "港股核心互联网平台"
+    },
+    {
+      "symbol": "HK:02800",
+      "name": "盈富基金",
+      "group": "全球ETF",
+      "assetType": "ETF",
+      "tags": ["恒指ETF", "高股息"],
+      "note": "香港恒生指数旗舰ETF"
+    },
+    {
+      "symbol": "US:AAPL",
+      "name": "Apple Inc.",
+      "group": "美股核心",
+      "assetType": "EQUITY",
+      "tags": ["消费电子", "回购龙头"],
+      "note": "美股核心科技硬件与生态"
+    },
+    {
+      "symbol": "US:NVDA",
+      "name": "NVIDIA Corp.",
+      "group": "美股核心",
+      "assetType": "EQUITY",
+      "tags": ["AI算力", "半导体"],
+      "note": "全球AI算力基础设施核心"
+    },
+    {
+      "symbol": "US:BABA",
+      "name": "Alibaba ADR",
+      "group": "港股科技",
+      "assetType": "ADR",
+      "tags": ["中概ADR", "双市场对照"],
+      "note": "美股ADR跨市场比价观察"
+    },
+    {
+      "symbol": "US:QQQ",
+      "name": "Invesco QQQ",
+      "group": "全球ETF",
+      "assetType": "ETF",
+      "tags": ["纳指100", "定投首选"],
+      "note": "纳斯达克100宽基ETF"
+    },
+    {
+      "symbol": "US:SPY",
+      "name": "SPDR S&P 500",
+      "group": "全球ETF",
+      "assetType": "ETF",
+      "tags": ["标普500", "美股基准"],
+      "note": "标普500核心配置ETF"
+    },
+    {
+      "symbol": "US:BRK.B",
+      "name": "Berkshire Hathaway B",
+      "group": "美股核心",
+      "assetType": "EQUITY",
+      "tags": ["金融保险", "价值标杆"],
+      "note": "价值投资综合金融集团"
+    }
+  ],
+  "dcaDefaults": {
+    "defaultSymbol": "SH:510300",
+    "candidates": [
+      "SH:510300",
+      "HK:02800",
+      "US:QQQ",
+      "US:SPY"
+    ],
+    "amount": 2000,
+    "frequency": "monthly",
+    "years": 5,
+    "feeRate": 0.001,
+    "strategy": "ma_deviation"
+  }
+}

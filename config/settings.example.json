@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 2,
+  "data": {
+    "secUserAgentEmail": "research@local.invalid",
+    "klineYears": 5,
+    "dcaKlineYears": 10,
+    "timeoutSec": 10,
+    "maxWorkers": 6
+  },
+  "bollProfile": "population",
+  "factorWeights": {
+    "value": 20,
+    "quality": 25,
+    "growth": 20,
+    "momentum": 15,
+    "lowVol": 10,
+    "priceVol": 10
+  },
+  "riskThresholds": {
+    "maxSingleWeightPct": 25.0,
+    "maxMarketWeightPct": 60.0,
+    "maxSectorWeightPct": 40.0,
+    "hhiWarning": 2500
+  },
+  "theme": "light",
+  "colorConvention": "market_adaptive",
+  "displayCurrency": "NATIVE",
+  "baseCurrency": "CNY",
+  "privacyMode": false,
+  "pollIntervalSec": 30,
+  "serverPort": 8765,
+  "autoOpenBrowser": true
+}

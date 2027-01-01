@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "baseCurrency": "CNY",
+  "cash": {
+    "CNY": 100000.0,
+    "HKD": 50000.0,
+    "USD": 10000.0
+  },
+  "positions": [
+    {
+      "symbol": "SH:510300",
+      "shares": 10000,
+      "avgCost": 3.8,
+      "currency": "CNY",
+      "account": "示例A股账户",
+      "note": "复制为 portfolio.json 后按需修改"
+    },
+    {
+      "symbol": "HK:02800",
+      "shares": 1000,
+      "avgCost": 19.5,
+      "currency": "HKD",
+      "account": "示例港股账户",
+      "note": "恒指ETF示例"
+    },
+    {
+      "symbol": "US:SPY",
+      "shares": 20,
+      "avgCost": 520.0,
+      "currency": "USD",
+      "account": "示例美股账户",
+      "note": "标普500示例"
+    }
+  ],
+  "transactions": []
+}

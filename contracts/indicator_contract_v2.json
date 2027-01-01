@@ -1,0 +1,219 @@
+{
+  "schemaVersion": "2.0",
+  "contractName": "indicator_contract_v2",
+  "owner": "SIMON (Agent B - Analytics)",
+  "pythonRuntime": "3.11+ stdlib only (pure functions, zero network, zero disk write)",
+  "computeProfiles": {
+    "phase1_core": {
+      "technicalIndicatorCount": 26,
+      "fundamentalMetricCount": 28,
+      "description": "Phase 1 full core technical + Tier-A cross-market fundamental analytics"
+    }
+  },
+  "publicFunctions": {
+    "enrich_full": {
+      "signature": "enrich_full(board: dict, portfolio: dict, alerts: dict, alert_state: dict, settings: dict, compute_profile: str = 'phase1_core') -> tuple[dict, dict]",
+      "returns": "(board_out, alert_result)"
+    },
+    "enrich_quotes_fast": {
+      "signature": "enrich_quotes_fast(quotes_bundle: dict, prev_board: dict | None, portfolio: dict, alerts: dict, alert_state: dict, settings: dict) -> tuple[dict, dict]",
+      "returns": "(board_out, alert_result)",
+      "latencyBudgetMs": 30,
+      "latencyBenchmarkSymbols": 50
+    },
+    "calc_indicators": {
+      "signature": "calc_indicators(bars: list[dict], boll_profile: str = 'population', benchmark_bars: list[dict] | None = None, session_meta: dict | None = None, adjust_method: str = 'qfq_geometric', compute_profile: str = 'phase1_core') -> dict"
+    },
+    "calc_chart_indicators_series": {
+      "signature": "calc_chart_indicators_series(bars: list[dict], seed_state: dict | None = None, boll_profile: str = 'population') -> dict"
+    },
+    "extract_chart_seed_state": {
+      "signature": "extract_chart_seed_state(bars: list[dict], window_size: int = 250) -> dict | None"
+    }
+  },
+  "nullAndUnitRules": {
+    "nullRepresentation": null,
+    "forbiddenValues": ["NaN", "Infinity", "-Infinity", "", "—"],
+    "percentages": "percentage points without '%' sign (e.g., 12.34 means 12.34%)",
+    "amounts": "native currency base units (yuan/HKD/USD, not wan/yi)",
+    "volumes": "shares (CN hands multiplied by 100 upstream)"
+  },
+  "chartIndicatorsContract": {
+    "outputKeys": {
+      "sma5": "list[float | null]",
+      "sma10": "list[float | null]",
+      "sma20": "list[float | null]",
+      "sma60": "list[float | null]",
+      "ema12": "list[float | null]",
+      "ema26": "list[float | null]",
+      "boll": {
+        "mid": "list[float | null]",
+        "up": "list[float | null]",
+        "low": "list[float | null]"
+      },
+      "macd": {
+        "dif": "list[float | null]",
+        "dea": "list[float | null]",
+        "hist": "list[float | null]"
+      },
+      "kdj": {
+        "k": "list[float | null]",
+        "d": "list[float | null]",
+        "j": "list[float | null]"
+      },
+      "rsi": {
+        "rsi6": "list[float | null]",
+        "rsi12": "list[float | null]",
+        "rsi14": "list[float | null]",
+        "rsi24": "list[float | null]"
+      }
+    },
+    "arrayLengthInvariant": "len(series) == len(bars) for every output array",
+    "formulas": {
+      "sma": {
+        "periods": [5, 10, 20, 60],
+        "withSeedPrefix": "extCloses = (seed_state.recentCloses19 or []) + closes; offset = len(pre); at t, mean(extCloses[offset+t-n+1 : offset+t+1]) if offset+t+1 >= n else null",
+        "withoutSeed": "mean(closes[t-n+1 : t+1]) if t+1 >= n else null"
+      },
+      "ema": {
+        "periods": [12, 26],
+        "alpha": "2 / (n + 1)",
+        "withoutSeed": "ema[0] = close[0]; ema[t] = alpha * close[t] + (1 - alpha) * ema[t-1]",
+        "withSeed": "ema[0] = alpha * close[0] + (1 - alpha) * seed_state.ema[str(n)]"
+      },
+      "macd": {
+        "params": [12, 26, 9],
+        "dif": "ema12[t] - ema26[t]",
+        "deaWithoutSeed": "dea[0] = dif[0]; dea[t] = 0.2 * dif[t] + 0.8 * dea[t-1]",
+        "deaWithSeed": "dea[0] = 0.2 * dif[0] + 0.8 * seed_state.macdDea",
+        "hist": "2 * (dif[t] - dea[t])"
+      },
+      "kdj": {
+        "params": [9, 3, 3],
+        "window": "extHighs = (seed_state.recentHighs8 or seed_state.kdjWindowHighs or []) + highs; extLows = (seed_state.recentLows8 or seed_state.kdjWindowLows or []) + lows; rolling 9-bar HHV/LLV ending at offset+t",
+        "rsv": "50.0 if hhv == llv else (close[t] - llv) / (hhv - llv) * 100.0",
+        "initWithoutSeed": { "k": 50.0, "d": 50.0 },
+        "initWithSeed": { "k": "seed_state.kdj.k", "d": "seed_state.kdj.d" },
+        "recurrence": {
+          "k": "(2/3) * prev_k + (1/3) * rsv",
+          "d": "(2/3) * prev_d + (1/3) * k",
+          "j": "3 * k - 2 * d"
+        }
+      },
+      "rsi": {
+        "periods": [6, 12, 14, 24],
+        "method": "Wilder RMA",
+        "withoutSeed": "rsi[0..N-1] = null; at t=N: avgGain = sum(max(d,0) for i=1..N)/N, avgLoss = sum(max(-d,0) for i=1..N)/N; for t>N: avgGain = (avgGain*(N-1)+gain)/N, avgLoss = (avgLoss*(N-1)+loss)/N",
+        "withSeed": "delta[0] = close[0] - seed_state.prevClose; initialize (avgGain, avgLoss) from seed_state.rsiRma[str(N)] and step Wilder RMA from t=0",
+        "valueFormula": "50.0 if (avgGain==0 and avgLoss==0) else (100.0 if avgLoss==0 else (0.0 if avgGain==0 else 100.0 - 100.0 / (1.0 + avgGain / avgLoss)))"
+      },
+      "boll": {
+        "period": 20,
+        "k": 2.0,
+        "profiles": {
+          "population": { "ddof": 0, "default": true, "matches": ["TradingView", "TA-Lib", "v1"] },
+          "sample": { "ddof": 1, "default": false, "matches": ["Eastmoney", "Tongdaxin"] }
+        },
+        "mid": "SMA20 (using extCloses when seed_state.recentCloses19 is present)",
+        "up": "mid + 2 * std",
+        "low": "mid - 2 * std"
+      }
+    },
+    "chartSeedStateSchema": {
+      "version": "2.0",
+      "windowSize": "int (default 250; null when len(bars) <= windowSize)",
+      "fullBarCount": "int",
+      "seedBarIndex": "int (len(bars) - windowSize - 1)",
+      "seedBarDate": "YYYY-MM-DD",
+      "windowStartDate": "YYYY-MM-DD",
+      "prevClose": "float",
+      "ema": { "12": "float", "26": "float" },
+      "macdDea": "float",
+      "kdj": { "k": "float", "d": "float" },
+      "rsiRma": {
+        "6": "[avgGain, avgLoss] | null",
+        "12": "[avgGain, avgLoss] | null",
+        "14": "[avgGain, avgLoss] | null",
+        "24": "[avgGain, avgLoss] | null"
+      },
+      "recentHighs8": "list[float] (len <= 8)",
+      "recentLows8": "list[float] (len <= 8)",
+      "recentCloses19": "list[float] (len <= 19)"
+    },
+    "truncationErrorTolerance": 1e-12
+  },
+  "core26TechnicalIndicators": [
+    { "id": 1, "key": "sma", "fields": ["sma5", "sma10", "sma20", "sma60", "sma120", "sma250"], "category": "trend" },
+    { "id": 2, "key": "ema", "fields": ["ema12", "ema26", "ema50", "ema200"], "category": "trend" },
+    { "id": 3, "key": "maAlignment", "fields": ["maAlignment", "ma20SlopePct", "maCrosses"], "category": "trend" },
+    { "id": 4, "key": "bias", "fields": ["bias5", "bias20", "bias60", "bias250"], "category": "mean_reversion" },
+    { "id": 5, "key": "macd", "fields": ["dif", "dea", "hist", "signal", "zeroAxis", "histExpanding"], "category": "trend_momentum" },
+    { "id": 6, "key": "rsi", "fields": ["rsi6", "rsi12", "rsi14", "rsi24", "rsiZone"], "category": "momentum" },
+    { "id": 7, "key": "kdj", "fields": ["k", "d", "j", "signal"], "category": "momentum" },
+    { "id": 8, "key": "boll", "fields": ["profile", "mid", "up", "low", "bandwidthPct", "pctB", "position", "breakSignal"], "category": "volatility" },
+    { "id": 9, "key": "atr14", "fields": ["atr14", "atrPct"], "category": "volatility" },
+    { "id": 10, "key": "dmi", "fields": ["plusDi", "minusDi", "adx14", "trendStrength"], "category": "trend_strength" },
+    { "id": 11, "key": "obv", "fields": ["obv", "obvMa20", "obvSlope20Pct", "obvTrend"], "category": "volume" },
+    { "id": 12, "key": "vwap20", "fields": ["vwap20", "vwapBiasPct", "vwapMethod"], "category": "price_volume", "note": "Uses typical_price*volume/sum(volume) when adjusted to guarantee adjustment-space consistency" },
+    { "id": 13, "key": "volumeRatio", "fields": ["volMa5", "volMa20", "volRatio5", "intradayVolRatio"], "category": "volume" },
+    { "id": 14, "key": "mfi14", "fields": ["mfi14"], "category": "price_volume" },
+    { "id": 15, "key": "cmf20", "fields": ["cmf20"], "category": "price_volume" },
+    { "id": 16, "key": "returns", "fields": ["ret1d", "ret5d", "ret10d", "ret20d", "ret60d", "ret120d", "ret250d", "ret12mEx1m", "ytdRet"], "category": "momentum" },
+    { "id": 17, "key": "historicalVolatility", "fields": ["hv20", "hv60", "hv250"], "category": "volatility" },
+    { "id": 18, "key": "downsideVol60", "fields": ["downsideVol60"], "category": "risk" },
+    { "id": 19, "key": "range52w", "fields": ["high52w", "low52w", "pos52wPct", "ddFrom52wHighPct"], "category": "range" },
+    { "id": 20, "key": "maxDd250Pct", "fields": ["maxDd250Pct", "amplitudePct"], "category": "risk" },
+    { "id": 21, "key": "relativeStrength", "fields": ["rs20", "rs60", "rs250"], "category": "benchmark" },
+    { "id": 22, "key": "betaCorr", "fields": ["beta60", "beta250", "corr60"], "category": "benchmark" },
+    { "id": 23, "key": "sharpe250", "fields": ["sharpe250"], "category": "risk_adjusted" },
+    { "id": 24, "key": "pivots", "fields": ["pivot", "r1", "r2", "s1", "s2", "support20", "resistance20"], "category": "structure" },
+    { "id": 25, "key": "divergence", "fields": ["bullish", "bearish", "type", "basis"], "category": "pattern" },
+    { "id": 26, "key": "weeklyAndTechSummary", "fields": ["weekly", "mtfResonance", "prevMtfResonance", "techSummary"], "category": "multi_timeframe_summary" }
+  ],
+  "tierA28FundamentalMetrics": {
+    "metrics": [
+      { "id": 1, "key": "peTtm", "group": "valuation", "unit": "x", "fxAdjusted": true },
+      { "id": 2, "key": "pb", "group": "valuation", "unit": "x", "fxAdjusted": true },
+      { "id": 3, "key": "psTtm", "group": "valuation", "unit": "x", "fxAdjusted": true },
+      { "id": 4, "key": "pcfTtm", "group": "valuation", "unit": "x", "fxAdjusted": true, "exemptSectors": ["BANK", "INSURANCE"] },
+      { "id": 5, "key": "pfcfTtm", "group": "valuation", "unit": "x", "fxAdjusted": true, "exemptSectors": ["BANK", "INSURANCE", "BROKER"] },
+      { "id": 6, "key": "evEbitda", "group": "valuation", "unit": "x", "fxAdjusted": true, "exemptSectors": ["BANK", "INSURANCE", "BROKER"] },
+      { "id": 7, "key": "earningsYieldPct", "group": "valuation", "unit": "pct", "fxAdjusted": true },
+      { "id": 8, "key": "fcfYieldPct", "group": "valuation", "unit": "pct", "fxAdjusted": true, "exemptSectors": ["BANK", "INSURANCE", "BROKER"] },
+      { "id": 9, "key": "dividendYieldPct", "group": "shareholder_return", "unit": "pct", "fxAdjusted": true },
+      { "id": 10, "key": "payoutRatioPct", "group": "shareholder_return", "unit": "pct", "fxAdjusted": false },
+      { "id": 11, "key": "roeTtmPct", "group": "profitability", "unit": "pct", "fxAdjusted": false },
+      { "id": 12, "key": "roaTtmPct", "group": "profitability", "unit": "pct", "fxAdjusted": false },
+      { "id": 13, "key": "roicPct", "group": "profitability", "unit": "pct", "fxAdjusted": false, "exemptSectors": ["BANK", "INSURANCE", "BROKER"] },
+      { "id": 14, "key": "grossMarginPct", "group": "profitability", "unit": "pct", "fxAdjusted": false, "exemptSectors": ["BANK", "INSURANCE", "BROKER", "REIT"] },
+      { "id": 15, "key": "operatingMarginPct", "group": "profitability", "unit": "pct", "fxAdjusted": false, "exemptSectors": ["BANK", "INSURANCE"] },
+      { "id": 16, "key": "netMarginPct", "group": "profitability", "unit": "pct", "fxAdjusted": false },
+      { "id": 17, "key": "assetTurnover", "group": "efficiency", "unit": "x", "fxAdjusted": false, "exemptSectors": ["BANK", "INSURANCE", "BROKER"] },
+      { "id": 18, "key": "revenueYoyPct", "group": "growth", "unit": "pct", "negativeBaseTag": "revenueYoyTag" },
+      { "id": 19, "key": "netIncomeYoyPct", "group": "growth", "unit": "pct", "negativeBaseTag": "netIncomeYoyTag" },
+      { "id": 20, "key": "deductedNetIncomeYoyPct", "group": "growth", "unit": "pct", "negativeBaseTag": "deductedNetIncomeYoyTag" },
+      { "id": 21, "key": "revenueCagr3yPct", "group": "growth", "unit": "pct", "negativeBaseTag": "revenueCagr3yTag" },
+      { "id": 22, "key": "netIncomeCagr3yPct", "group": "growth", "unit": "pct", "negativeBaseTag": "netIncomeCagr3yTag" },
+      { "id": 23, "key": "ocfToNetIncome", "group": "quality", "unit": "x", "exemptSectors": ["BANK", "INSURANCE"] },
+      { "id": 24, "key": "fcfToNetIncome", "group": "quality", "unit": "x", "exemptSectors": ["BANK", "INSURANCE", "BROKER"] },
+      { "id": 25, "key": "rdRatioPct", "group": "quality", "unit": "pct" },
+      { "id": 26, "key": "debtToAssetsPct", "group": "solvency", "unit": "pct" },
+      { "id": 27, "key": "currentRatio", "group": "solvency", "unit": "x", "exemptSectors": ["BANK", "INSURANCE", "BROKER"] },
+      { "id": 28, "key": "netDebtToEbitda", "group": "solvency", "unit": "x", "exemptSectors": ["BANK", "INSURANCE", "BROKER"] }
+    ],
+    "crossMarketRules": {
+      "ttmCumulativeYtd": "TTM = Latest_YTD + Prior_FY - Prior_Year_Same_YTD (CN Q1/Q2/Q3, HK H1)",
+      "ttmStandaloneQuarterly": "TTM = sum of latest 4 standalone quarters (US 10-Q) or FY-derived Q4",
+      "currencyConversion": "Convert reportCurrency monetary flows/stocks to tradeCurrency via fxRates.matrix before dividing quote.totalCap",
+      "adrAntiSplitProtection": "For assetType=='ADR' or isADR==True, valuation uses quote.totalCap / total_company_metric_in_trade_ccy (never quote.price / unadjusted_ordinary_eps)",
+      "negativeBaseTags": ["NORMAL", "TURNAROUND", "TURNED_LOSS", "NARROWED_LOSS", "WIDENED_LOSS", "NEG_BASE", "MISSING"],
+      "exemptAssetTypes": ["ETF", "INDEX"]
+    }
+  },
+  "adjustQualityWarningMatrix": {
+    "qfq_geometric": "Clean geometric forward-adjusted series (no adjust warning)",
+    "qfq_raw": "Warn QFQ_NON_POSITIVE_PRICE if min(low)<=0 else info QFQ_RAW_ARITHMETIC",
+    "unadjusted": "Warn UNADJUSTED_KLINE; flag SUSPECTED_UNADJUSTED_SPLIT if single-day return > 45%",
+    "hfq": "Info HFQ_PRICE_SCALE (price scale differs from live spot quote)"
+  }
+}

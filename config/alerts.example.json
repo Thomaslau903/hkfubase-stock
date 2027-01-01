@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 2,
+  "globalCooldownMinutes": 60,
+  "desktopNotify": true,
+  "soundAlert": false,
+  "rules": [
+    {
+      "id": "alrt_001",
+      "enabled": true,
+      "symbol": "US:AAPL",
+      "category": "price",
+      "ruleType": "price_gte",
+      "params": { "threshold": 240.0 },
+      "triggerMode": "edge",
+      "cooldownMinutes": 60,
+      "hysteresisPct": 0.2,
+      "note": "苹果突破240美元关键观察位"
+    },
+    {
+      "id": "alrt_002",
+      "enabled": true,
+      "symbol": "*",
+      "category": "intraday",
+      "ruleType": "pct_gte",
+      "params": { "threshold": 5.0 },
+      "triggerMode": "edge",
+      "cooldownMinutes": 120,
+      "hysteresisPct": 0.3,
+      "note": "全自选单日大涨>=5%异动监控"
+    },
+    {
+      "id": "alrt_003",
+      "enabled": true,
+      "symbol": "*",
+      "category": "technical",
+      "ruleType": "macd_golden_cross",
+      "params": {},
+      "triggerMode": "edge",
+      "cooldownMinutes": 1440,
+      "hysteresisPct": 0.0,
+      "note": "全自选日线MACD金叉共振"
+    },
+    {
+      "id": "alrt_004",
+      "enabled": true,
+      "symbol": "*",
+      "category": "extreme",
+      "ruleType": "rsi_lte",
+      "params": { "period": 14, "threshold": 30.0 },
+      "triggerMode": "edge",
+      "cooldownMinutes": 240,
+      "hysteresisPct": 1.0,
+      "note": "全自选RSI(14)<=30超卖信号"
+    },
+    {
+      "id": "alrt_005",
+      "enabled": true,
+      "symbol": "*",
+      "category": "event",
+      "ruleType": "new_financial_report",
+      "params": { "withinDays": 7 },
+      "triggerMode": "edge",
+      "cooldownMinutes": 1440,
+      "hysteresisPct": 0.0,
+      "note": "全自选近7日披露新财报提醒"
+    }
+  ]
+}
