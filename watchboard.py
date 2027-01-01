@@ -68,6 +68,7 @@ JS_FILES = [
     "js/views/v6_dca.js",
     "js/views/v7_announcements.js",
     "js/views/v8_alerts.js",
+    "js/views/v9_radar.js",
     "js/views/drawer_detail.js",
     "js/99_app.js",
 ]
@@ -78,6 +79,7 @@ PACKAGE_EXCLUDED_DIRS = {
     "output",
     "dist",
     "site",
+    "reports",
     "__pycache__",
     ".git",
     ".vscode",
@@ -544,11 +546,26 @@ def load_all_configs(config_dir: Path) -> dict[str, dict[str, Any]]:
         if isinstance(rule, dict) and (rule.get("symbol") or rule.get("code")):
             rule["symbol"] = normalize_symbol(str(rule.get("symbol") or rule.get("code")))
 
+    # radar.json (Horizon X & bilingual tech/stock radar config)
+    radar_path = config_dir / "radar.json"
+    radar_ex = config_dir / "radar.example.json"
+    if radar_path.exists():
+        radar_cfg = read_json_file(radar_path)
+    elif radar_ex.exists():
+        radar_cfg = read_json_file(radar_ex)
+    else:
+        try:
+            import radar_layer  # type: ignore
+            radar_cfg = copy.deepcopy(radar_layer.DEFAULT_RADAR_CONFIG)
+        except Exception:
+            radar_cfg = {"schemaVersion": 2, "enabled": True}
+
     return {
         "watchlist": watchlist,
         "portfolio": portfolio,
         "alerts": alerts,
         "settings": settings,
+        "radar": radar_cfg,
     }
 
 
@@ -1296,6 +1313,7 @@ def generate_mock_board(configs: dict[str, dict[str, Any]], alert_state: dict[st
         },
         "alerts": {"activeAlerts": [], "newlyTriggered": [], "recentHistory": []},
         "calendarEvents": [],
+        "radar": _build_radar_safe(configs.get("radar"), allow_cache=True, use_mock=True),
         "sources": {
             "quote": "mock_v2",
             "kline": "mock_v2",
@@ -1370,7 +1388,38 @@ def run_full_pipeline(
     board, alert_result = analytics.enrich_full(
         raw_board, pf, al, alert_state, st, compute_profile="phase1_core"
     )
+    board["radar"] = _build_radar_safe(configs.get("radar"), allow_cache=allow_cache, use_mock=False)
     return board, alert_result
+
+
+def _build_radar_safe(
+    radar_cfg: dict[str, Any] | None,
+    allow_cache: bool = True,
+    use_mock: bool = False,
+) -> dict[str, Any] | None:
+    try:
+        import radar_layer  # type: ignore
+        if use_mock:
+            return radar_layer.generate_mock_radar(radar_cfg)
+        return radar_layer.fetch_radar(radar_cfg, allow_cache=allow_cache)
+    except Exception as exc:
+        return {
+            "schemaVersion": "2.2",
+            "enabled": True,
+            "inspiredBy": "Thysrael/Horizon",
+            "generatedAtUtc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "generatedAtLocal": (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).strftime("%Y-%m-%d %H:%M UTC+8"),
+            "elapsedMs": 0.0,
+            "fromCache": False,
+            "isStale": True,
+            "xProviderMode": "error",
+            "windowHours": 12,
+            "topics": [],
+            "trackedXAccounts": [],
+            "brief12h": {"totalItems": 0, "count12h": 0, "xCount": 0, "zhCount": 0, "enCount": 0, "hotTickers": [], "sections": [], "markdown": ""},
+            "items": [],
+            "sourceHealth": [{"id": "radar_layer", "name": "Horizon Radar", "type": "x", "status": "degraded", "fetched": 0, "error": str(exc)[:120], "elapsedMs": 0.0}],
+        }
 
 
 def run_fast_quote_pipeline(
@@ -1396,7 +1445,7 @@ def run_fast_quote_pipeline(
 
     specs, _ = build_symbols_spec(configs["watchlist"], configs["portfolio"])
     quotes_bundle = data_layer.fetch_quotes_only(specs, configs["settings"], allow_cache=allow_cache)
-    return analytics.enrich_quotes_fast(
+    board, alert_res = analytics.enrich_quotes_fast(
         quotes_bundle,
         prev_board,
         configs["portfolio"],
@@ -1404,6 +1453,9 @@ def run_fast_quote_pipeline(
         alert_state,
         configs["settings"],
     )
+    if isinstance(prev_board, dict) and prev_board.get("radar") and not board.get("radar"):
+        board["radar"] = copy.deepcopy(prev_board["radar"])
+    return board, alert_res
 
 
 # ---------------------------------------------------------------------------
@@ -1984,6 +2036,15 @@ class WatchboardServerState:
         with self.lock:
             self._login_failures.pop(client_ip, None)
 
+    def do_radar_refresh(self, allow_cache: bool = False) -> dict[str, Any] | None:
+        with self.lock:
+            rcfg = copy.deepcopy(self.configs.get("radar"))
+        radar = _build_radar_safe(rcfg, allow_cache=allow_cache, use_mock=self.use_mock)
+        with self.lock:
+            if isinstance(self.board, dict):
+                self.board["radar"] = radar
+        return radar
+
     def do_full_refresh(self, allow_cache: bool | None = None) -> dict[str, Any]:
         ac = self.allow_cache if allow_cache is None else allow_cache
         with self.lock:
@@ -2357,6 +2418,15 @@ def make_request_handler(srv_state: WatchboardServerState):
                 body = self._read_json_body()
             except Exception as exc:
                 self._send_json(400, {"ok": False, "error": f"invalid_json: {exc}"})
+                return
+
+            if path == "/api/radar/refresh":
+                no_cache = bool((body or {}).get("noCache", True))
+                try:
+                    radar = srv_state.do_radar_refresh(allow_cache=not no_cache)
+                    self._send_json(200, {"ok": True, "radar": radar})
+                except Exception as exc:
+                    self._send_json(500, {"ok": False, "error": str(exc)})
                 return
 
             if path == "/api/refresh":

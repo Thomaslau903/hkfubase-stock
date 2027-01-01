@@ -100,11 +100,12 @@ def find_free_port() -> int:
 
 def check_ast_purity(report: GateReport) -> None:
     stdlib = set(sys.stdlib_module_names)
-    local_mods = {"data_layer", "analytics", "watchboard"}
+    local_mods = {"data_layer", "analytics", "watchboard", "radar_layer"}
     files = [
         ("data_layer.py", "A"),
         ("analytics.py", "B"),
         ("watchboard.py", "C"),
+        ("radar_layer.py", "A"),
     ]
     for fname, owner in files:
         fpath = ROOT / fname
@@ -158,13 +159,13 @@ def check_ast_purity(report: GateReport) -> None:
         )
 
         # Ownership / isolation checks
-        if fname == "data_layer.py":
+        if fname in ("data_layer.py", "radar_layer.py"):
             has_portfolio = "portfolio.json" in src.lower()
             report.add(
-                "L1-PRIV-A",
+                f"L1-PRIV-{fname.split('_')[0].upper()}",
                 "Layer1",
                 "P0",
-                "data_layer.py 零接觸 portfolio.json 隱私邊界",
+                f"{fname} 零接觸 portfolio.json 隱私邊界",
                 not has_portfolio,
                 "未引用 portfolio.json" if not has_portfolio else "違規引用 portfolio.json",
                 "A",

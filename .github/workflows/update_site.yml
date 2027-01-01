@@ -7,12 +7,16 @@ on:
     paths:
       - "config/watchlist.json"
       - "config/settings.json"
+      - "config/radar.json"
       - "watchboard.py"
       - "data_layer.py"
       - "analytics.py"
+      - "radar_layer.py"
       - "ui/**"
       - ".github/workflows/update_site.yml"
   schedule:
+    # 0) Horizon X Information Radar 12-hour daily briefing (08:00 & 20:00 UTC+8, every day incl. weekends)
+    - cron: "0 0,12 * * *"
     # UTC schedule covering CN (01:30-07:00), HK (01:30-08:00), and US (13:30-21:00) trading sessions (Mon-Fri)
     # 1) CN/HK morning & afternoon snapshots (09:45, 11:35, 15:10, 16:15 UTC+8)
     - cron: "45 1 * * 1-5"
@@ -49,12 +53,14 @@ jobs:
       - name: Ensure private portfolio is never used on public Pages
         run: |
           rm -f config/portfolio.json
-          python -m py_compile watchboard.py data_layer.py analytics.py
+          python -m py_compile watchboard.py data_layer.py analytics.py radar_layer.py
 
       - name: Fetch live CN/HK/US data & build redacted static site
         env:
           PYTHONUTF8: "1"
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || 'HKFuBaseWatchboard/2.1 (admin@hkfubase.com)' }}
+          TWITTERAPI_IO_KEY: ${{ secrets.TWITTERAPI_IO_KEY }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
         run: |
           python watchboard.py \
             --build-site \

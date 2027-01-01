@@ -11,6 +11,7 @@ state/
 output/
 dist/
 site/
+reports/radar/*.md
 
 # === Python / OS / IDE Artifacts ===
 __pycache__/

@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 2,
+  "enabled": true,
+  "windowHours": 12,
+  "fallbackWindowHours": 48,
+  "cacheTtlSeconds": 1800,
+  "maxItems": 72,
+  "minScore": 5.2,
+  "topics": [
+    {
+      "id": "ai",
+      "label": "人工智能",
+      "en": "AI",
+      "keywords": [
+        "ai", "artificial intelligence", "llm", "gpt", "openai", "anthropic", "claude",
+        "gemini", "grok", "deepseek", "qwen", "llama", "agent", "agentic", "nvidia",
+        "gpu", "blackwell", "rubin", "inference", "reasoning", "agi", "asi", "chip",
+        "semiconductor", "tsmc", "hbm", "asic", "broadcom", "avgo", "人工智能", "大模型",
+        "算力", "芯片", "半导体", "智能体", "英伟达", "光模块", "cpo", "推理", "多模态"
+      ]
+    },
+    {
+      "id": "robotics",
+      "label": "机器人",
+      "en": "Robotics",
+      "keywords": [
+        "robot", "robotics", "humanoid", "optimus", "figure ai", "figure 02", "figure 03",
+        "unitree", "boston dynamics", "agility", "1x", "apptronik", "embodied", "actuator",
+        "dexterous hand", "teleop", "autonomous", "robotaxi", "fsd", "物理ai", "具身智能",
+        "人形机器人", "机器人", "宇树", "智元", "优必选", "云深处", "灵巧手", "减速器",
+        "谐波", "丝杠", "绿的谐波", "三花智控", "拓普集团", "特斯拉机器人"
+      ]
+    },
+    {
+      "id": "cybersecurity",
+      "label": "网络安全",
+      "en": "Cybersecurity",
+      "keywords": [
+        "cybersecurity", "cyber", "infosec", "zero-day", "0-day", "0day", "cve-",
+        "vulnerability", "exploit", "ransomware", "malware", "breach", "apt", "phishing",
+        "crowdstrike", "crwd", "palo alto", "panw", "cloudflare", "fortinet", "ftnt",
+        "zscaler", "sentinelone", "okta", "wiz", "supply chain attack", "backdoor",
+        "网络安全", "网安", "漏洞", "勒索软件", "黑客", "数据泄露", "零日", "安全攻防",
+        "奇安信", "深信服", "启明星辰"
+      ]
+    },
+    {
+      "id": "musk",
+      "label": "马斯克",
+      "en": "Elon Musk",
+      "keywords": [
+        "elonmusk", "elon musk", "musk", "xai", "grok", "tesla", "tsla", "spacex",
+        "starlink", "starship", "neuralink", "optimus", "robotaxi", "boring company",
+        "马斯克", "埃隆", "特斯拉", "星链", "星舰", "脑机接口"
+      ]
+    },
+    {
+      "id": "baimao",
+      "label": "白毛股神",
+      "en": "Serenity (@aleabitoreddit)",
+      "keywords": [
+        "aleabitoreddit", "白毛股神", "瓶颈猎人", "紫苏叶", "bottleneck hunter",
+        "$axti", "axt inc", "$sive", "sivers", "inp substrate", "optical shortage",
+        "lumentum", "$aaoi", "fabrinet", "ayar labs", "磷化铟", "光芯片短缺", "光通信瓶颈", "激光器短缺"
+      ]
+    },
+    {
+      "id": "hot_markets",
+      "label": "股市科技热议",
+      "en": "Markets & Tech",
+      "keywords": [
+        "stock", "stocks", "earnings", "guidance", "nasdaq", "s&p 500", "fed", "fomc",
+        "ipo", "valuation", "capex", "bullish", "bearish", "short squeeze", "aapl",
+        "msft", "meta", "amzn", "googl", "pltr", "amd", "arm", "mu", "smci", "baba",
+        "美股", "a股", "港股", "纳斯达克", "恒生科技", "财报", "业绩", "资本开支",
+        "腾讯", "阿里", "小米", "比亚迪", "宁德时代", "茅台", "中概", "算力链", "涨停", "牛市"
+      ]
+    }
+  ],
+  "trackedXAccounts": [
+    { "handle": "elonmusk", "label": "Elon Musk (马斯克)", "topic": "musk", "lang": "en", "windowDays": 3, "priority": 10 },
+    { "handle": "aleabitoreddit", "label": "白毛股神 Serenity", "topic": "baimao", "lang": "en", "windowDays": 14, "priority": 10 },
+    { "handle": "sama", "label": "Sam Altman (OpenAI)", "topic": "ai", "lang": "en", "windowDays": 4, "priority": 8 },
+    { "handle": "karpathy", "label": "Andrej Karpathy", "topic": "ai", "lang": "en", "windowDays": 5, "priority": 8 },
+    { "handle": "OpenAI", "label": "OpenAI", "topic": "ai", "lang": "en", "windowDays": 3, "priority": 8 },
+    { "handle": "AnthropicAI", "label": "Anthropic", "topic": "ai", "lang": "en", "windowDays": 3, "priority": 8 },
+    { "handle": "xai", "label": "xAI", "topic": "musk", "lang": "en", "windowDays": 3, "priority": 8 },
+    { "handle": "nvidia", "label": "NVIDIA", "topic": "ai", "lang": "en", "windowDays": 3, "priority": 8 },
+    { "handle": "Tesla_Optimus", "label": "Tesla Optimus", "topic": "robotics", "lang": "en", "windowDays": 5, "priority": 9 }
+  ],
+  "sources": {
+    "xDirectIndex": { "enabled": true },
+    "googleNewsBilingual": { "enabled": true },
+    "hackerNews": { "enabled": true, "minPoints": 35 },
+    "telegram": { "enabled": true, "channels": ["zaihuapd"] },
+    "rss": [
+      { "id": "thn_cyber", "name": "The Hacker News", "url": "https://feeds.feedburner.com/TheHackersNews", "topic": "cybersecurity", "lang": "en", "enabled": true },
+      { "id": "tc_ai", "name": "TechCrunch AI", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "topic": "ai", "lang": "en", "enabled": true },
+      { "id": "qbitai", "name": "量子位", "url": "https://www.qbitai.com/feed", "topic": "ai", "lang": "zh", "enabled": true }
+    ],
+    "wallstreetcnLive": { "enabled": true }
+  }
+}

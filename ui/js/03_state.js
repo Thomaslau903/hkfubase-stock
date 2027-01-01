@@ -65,6 +65,12 @@
       annCategory: "ALL",
       annMarket: "ALL",
       annSearch: "",
+      // Radar view state (Horizon X & Tech/Stock Radar)
+      radarTopic: "ALL",
+      radarLang: "ALL",
+      radarSource: "ALL",
+      radarWindow: "ALL",
+      radarSearch: "",
       // Alerts view state
       alertFilter: "ALL"
     },
@@ -312,6 +318,24 @@
     }, sec * 1000);
   }
 
+  function refreshRadarFromServer(noCache) {
+    if (!isServerMode()) return Promise.resolve();
+    state.loading = true;
+    emit("loading");
+    return apiPost("/api/radar/refresh", { noCache: Boolean(noCache) }).then(function (data) {
+      if (data && data.radar) {
+        state.board = Object.assign({}, state.board || {}, { radar: data.radar });
+      }
+      state.loading = false;
+      emit("board");
+      showToast("Horizon 信息雷达已刷新 (" + ((data && data.radar && data.radar.items && data.radar.items.length) || 0) + " 条)", "ok");
+    }).catch(function (err) {
+      state.loading = false;
+      emit("loading");
+      showToast("雷达刷新失败: " + (err && err.message ? err.message : String(err)), "err");
+    });
+  }
+
   WB.State = {
     initFromBootstrap: initFromBootstrap,
     getState: getState,
@@ -324,6 +348,7 @@
     apiPost: apiPost,
     logout: logout,
     refreshFromServer: refreshFromServer,
+    refreshRadarFromServer: refreshRadarFromServer,
     startAutoPolling: startAutoPolling
   };
 })(typeof window !== "undefined" ? window : globalThis);
