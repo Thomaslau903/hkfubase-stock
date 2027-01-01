@@ -4348,6 +4348,30 @@ def _fetch_cn_etf_nav(code6: str, timeout: float) -> dict[str, Any]:
                 }
     except Exception:
         pass
+    # L3 fallback: Tencent global fund quote (qt.gtimg.cn/q=jj{code6}, works reliably from overseas CI)
+    try:
+        tx_url = f"https://qt.gtimg.cn/q=jj{code6}"
+        _, raw3 = _http_fetch(
+            tx_url,
+            headers={"User-Agent": _DEFAULT_UA, "Referer": "https://gu.qq.com/"},
+            timeout=min(timeout, 8.0),
+            retries=1,
+        )
+        txt3 = raw3.decode("gbk", errors="replace")
+        m3 = re.search(rf'v_jj{re.escape(code6)}="([^"]+)"', txt3)
+        if m3:
+            parts3 = m3.group(1).split("~")
+            if len(parts3) >= 9 and parts3[0].strip() == code6:
+                nav3 = _clean_num(parts3[5])
+                dt3 = _norm_date(parts3[8])
+                if nav3 is not None and nav3 > 0:
+                    return {
+                        "iopv": round(nav3, 4),
+                        "navDate": dt3,
+                        "navStatus": "T-1_NAV",
+                    }
+    except Exception:
+        pass
     return unavailable
 
 
