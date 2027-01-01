@@ -4307,17 +4307,16 @@ def _fetch_cn_etf_nav(code6: str, timeout: float) -> dict[str, Any]:
         )
         payload = json.loads(raw.decode("utf-8"))
         datas = payload.get("Datas")
-        if not isinstance(datas, list) or not datas:
-            return unavailable
-        item = next(
-            (d for d in datas if isinstance(d, dict) and str(d.get("FCODE") or "").strip() == code6),
-            None,
-        )
-        if isinstance(item, dict):
-            exp = payload.get("Expansion") if isinstance(payload.get("Expansion"), dict) else {}
-            parsed = _parse_fund_mnf_item(item, exp)
-            if parsed.get("iopv") is not None:
-                return parsed
+        if isinstance(datas, list) and datas:
+            item = next(
+                (d for d in datas if isinstance(d, dict) and str(d.get("FCODE") or "").strip() == code6),
+                None,
+            )
+            if isinstance(item, dict):
+                exp = payload.get("Expansion") if isinstance(payload.get("Expansion"), dict) else {}
+                parsed = _parse_fund_mnf_item(item, exp)
+                if parsed.get("iopv") is not None:
+                    return parsed
     except Exception:
         pass
     # L2 fallback: Eastmoney official historical unit NAV (works globally incl. overseas CI runners)
