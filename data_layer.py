@@ -4320,6 +4320,7 @@ def _fetch_cn_etf_nav(code6: str, timeout: float) -> dict[str, Any]:
     except Exception:
         pass
     # L2 fallback: Eastmoney official historical unit NAV (works globally incl. overseas CI runners)
+    browser_ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     try:
         lsjz_url = (
             f"https://api.fund.eastmoney.com/f10/lsjz"
@@ -4328,7 +4329,7 @@ def _fetch_cn_etf_nav(code6: str, timeout: float) -> dict[str, Any]:
         _, raw2 = _http_fetch(
             lsjz_url,
             headers={
-                "User-Agent": _DEFAULT_UA,
+                "User-Agent": browser_ua,
                 "Referer": "https://fundf10.eastmoney.com/",
             },
             timeout=min(timeout, 8.0),
@@ -4352,7 +4353,7 @@ def _fetch_cn_etf_nav(code6: str, timeout: float) -> dict[str, Any]:
         tx_url = f"https://qt.gtimg.cn/q=jj{code6}"
         _, raw3 = _http_fetch(
             tx_url,
-            headers={"User-Agent": _DEFAULT_UA, "Referer": "https://gu.qq.com/"},
+            headers={"User-Agent": browser_ua, "Referer": "https://gu.qq.com/"},
             timeout=min(timeout, 8.0),
             retries=1,
         )
